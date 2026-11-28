@@ -54,7 +54,8 @@ const useLocalCart = (user, navigate) => {
       const loadedCarts = {};
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith("cart_")) {
+        // Signed-in carts are cart_<id>; a guest's is anonymous_cart.
+        if (key && (key.startsWith("cart_") || key === getStorageKey(null))) {
           const cartData = localStorage.getItem(key);
           if (cartData) {
             loadedCarts[key] = JSON.parse(cartData);

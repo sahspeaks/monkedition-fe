@@ -9,9 +9,10 @@ import { EASE_OUT_EXPO } from "../../lib/motion";
  * A panel over the page: a sheet from the bottom on phones (thumb reach), a
  * panel from the right on wider screens. Escape or the backdrop closes it,
  * the page behind can't scroll, and Tab stays inside.
- * @param {{ open: boolean, onClose: () => void, title: string, footer?: React.ReactNode, children: React.ReactNode }} props
+ * `fullOnPhone`: fill the whole phone screen instead (e.g. the bag).
+ * @param {{ open: boolean, onClose: () => void, title: React.ReactNode, label?: string, footer?: React.ReactNode, fullOnPhone?: boolean, children: React.ReactNode }} props
  */
-export default function Sheet({ open, onClose, title, footer, children }) {
+export default function Sheet({ open, onClose, title, label, footer, fullOnPhone = false, children }) {
   const reduce = useReducedMotion();
   const phone = !useMediaQuery("(min-width: 640px)");
   const closeButton = useRef(null);
@@ -68,7 +69,7 @@ export default function Sheet({ open, onClose, title, footer, children }) {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={title}
+            aria-label={label ?? (typeof title === "string" ? title : undefined)}
             onKeyDown={trapFocus}
             initial={hidden}
             animate={{ x: 0, y: 0 }}
@@ -76,7 +77,9 @@ export default function Sheet({ open, onClose, title, footer, children }) {
             transition={move}
             className={`absolute flex flex-col bg-canvas ${
               phone
-                ? "inset-x-0 bottom-0 max-h-[85dvh] border-t border-ink"
+                ? fullOnPhone
+                  ? "inset-0 h-[100dvh]"
+                  : "inset-x-0 bottom-0 max-h-[85dvh] border-t border-ink"
                 : "inset-y-0 right-0 h-[100dvh] w-[26rem] border-l border-line"
             }`}
           >
