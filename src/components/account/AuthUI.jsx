@@ -1,30 +1,14 @@
 // Shared look for the account pages (docs/STOREFRONT_PLAN.md §5 step 8):
 // a split screen with a photo, and plain square fields.
-import { useEffect, useState } from "react";
-import { getFeaturedProducts } from "../../api/catalog";
+import useBrandPhoto from "../../hooks/useBrandPhoto";
 import { sized } from "../../lib/images";
-
-let photoRequest = null;
-const loadPhoto = () => {
-  photoRequest ??= getFeaturedProducts()
-    .then((items) => items.find((item) => item.image)?.image ?? null)
-    .catch(() => null);
-  return photoRequest;
-};
 
 /**
  * Split screen: a black-and-white product photo on the left (tablet up),
  * the form on the right. Phones get the form only.
  */
 export function AuthLayout({ title, intro, children }) {
-  const [photo, setPhoto] = useState(null);
-  useEffect(() => {
-    let live = true;
-    loadPhoto().then((src) => live && setPhoto(src));
-    return () => {
-      live = false;
-    };
-  }, []);
+  const photo = useBrandPhoto();
 
   return (
     <div className="grid min-h-[calc(100svh-3.5rem)] md:grid-cols-2 sm:min-h-[calc(100svh-4rem)]">

@@ -579,7 +579,6 @@ import {
   fetchLocationByPincode,
   validatePincode as servicePincodeValidation,
 } from "../context/LocationService";
-import CartTotal from "../components/CartTotal";
 
 const PlaceOrder = () => {
   const location = useLocation();

@@ -1,28 +1,29 @@
 import React, { useState } from "react";
-import { Title } from "./Title";
 
 const PolicyLayout = ({ children }) => {
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <div className="bg-white rounded-lg shadow-md p-6">{children}</div>
+    <div className="px-site pb-section pt-8 sm:pt-12">
+      <div className="max-w-3xl">{children}</div>
     </div>
   );
 };
 
 const AccordionSection = ({ title, isOpen, onClick, children }) => (
-  <div className="border-b">
+  <div className="border-b border-line">
     <button
-      className="w-full py-4 flex justify-between items-center text-left font-semibold"
+      type="button"
+      aria-expanded={isOpen}
+      className="flex min-h-[3.25rem] w-full items-center justify-between gap-4 text-left font-mono text-label uppercase transition-colors hover:text-accent"
       onClick={onClick}
     >
       {title}
-      <span className="transform transition-transform duration-200">
+      <span aria-hidden="true" className="w-[1ch] text-center text-base">
         {isOpen ? "−" : "+"}
       </span>
     </button>
     <div
       className={`overflow-hidden transition-all duration-200 ${
-        isOpen ? "max-h-[1000px] pb-6" : "max-h-0"
+        isOpen ? "max-h-[1000px] pb-6" : "invisible max-h-0"
       }`}
     >
       {children}
@@ -40,10 +41,8 @@ const ReturnPolicy = () => {
   return (
     <PolicyLayout>
       <div className="mb-8">
-        <div className="text-2xl">
-          <Title text1={"Return"} text2={" Policy"} />
-        </div>
-        <p className="text-gray-600 mb-6">
+        <h1 className="mb-6 font-display text-h1 uppercase">Return <span className="text-accent">Policy</span></h1>
+        <p className="text-muted mb-6">
           At MONKEDITION, we are committed to providing you with high-quality
           streetwear clothing. We understand that occasionally, you may need to
           return an item or seek a refund.
@@ -55,7 +54,7 @@ const ReturnPolicy = () => {
         isOpen={openSection === "defects"}
         onClick={() => toggleSection("defects")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <p>
             We accept returns for manufacturing defects within 7 days of
             delivery date.
@@ -69,7 +68,7 @@ const ReturnPolicy = () => {
             <li>Products must be returned in original condition</li>
             <li>Quality check will be performed at our warehouse</li>
           </ul>
-          <p className="text-sm italic mt-2">
+          <p className="mt-2 text-sm text-muted">
             Note: Reverse pickup availability depends on your area's pincode
           </p>
         </div>
@@ -80,7 +79,7 @@ const ReturnPolicy = () => {
         isOpen={openSection === "size"}
         onClick={() => toggleSection("size")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <p>
             Please note that we do not accept returns or exchanges for size
             issues.
@@ -98,7 +97,7 @@ const ReturnPolicy = () => {
         isOpen={openSection === "refund"}
         onClick={() => toggleSection("refund")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <ul className="list-disc pl-6 space-y-2">
             <li>
               Refunds are processed within 14 business days after approval
@@ -115,7 +114,7 @@ const ReturnPolicy = () => {
         isOpen={openSection === "cancellation"}
         onClick={() => toggleSection("cancellation")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <ul className="list-disc pl-6 space-y-2">
             <li>Only available for COD orders before dispatch</li>
             <li>Prepaid orders are final and non-refundable</li>
@@ -123,8 +122,8 @@ const ReturnPolicy = () => {
         </div>
       </AccordionSection>
 
-      <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-        <p className="text-gray-600">
+      <div className="mt-10 border border-ink p-5">
+        <p className="text-muted">
           For assistance, email us at monkedition@gmail.com with your name
           and order ID. We're available Monday - Saturday, 11:00 AM to 7:00 PM.
           All queries will be addressed within 24 hours.
@@ -138,15 +137,13 @@ const ShippingPolicy = () => {
   return (
     <PolicyLayout>
       <div className="mb-8">
-        <div className="text-2xl">
-          <Title text1={"Shipping"} text2={" Policy"} />
-        </div>
+        <h1 className="mb-6 font-display text-h1 uppercase">Shipping <span className="text-accent">Policy</span></h1>
       </div>
 
       <div className="space-y-8">
         <div>
-          <h3 className="text-xl font-semibold mb-3">Shipping Rates</h3>
-          <p className="text-gray-600">
+          <h3 className="label mb-3">Shipping Rates</h3>
+          <p className="text-muted">
             We offer free shipping across India for all prepaid orders. For COD
             (Cash on Delivery) orders, an additional fee is applicable to cover
             cash handling by the carrier partner.
@@ -154,20 +151,20 @@ const ShippingPolicy = () => {
         </div>
 
         <div>
-          <h3 className="text-xl font-semibold mb-3">Order Processing</h3>
-          <p className="text-gray-600">
+          <h3 className="label mb-3">Order Processing</h3>
+          <p className="text-muted">
             We strive to fulfill orders as soon as you place them. Your order
             will typically be dispatched within 1-2 business days.
           </p>
         </div>
 
         <div>
-          <h3 className="text-xl font-semibold mb-3">Delivery Time</h3>
-          <ul className="list-disc pl-6 space-y-2 text-gray-600">
+          <h3 className="label mb-3">Delivery Time</h3>
+          <ul className="list-disc pl-6 space-y-2 text-muted">
             <li>Metropolitan Cities: 3-5 working days</li>
             <li>Rest of India: 3-7 working days</li>
           </ul>
-          <p className="mt-3 text-gray-600">
+          <p className="mt-3 text-muted">
             Note: Delivery times are estimates and may vary based on your
             location and other factors , We will inform you once your order is
             placed.
@@ -175,8 +172,8 @@ const ShippingPolicy = () => {
         </div>
 
         <div>
-          <h3 className="text-xl font-semibold mb-3">Order Tracking</h3>
-          <p className="text-gray-600">
+          <h3 className="label mb-3">Order Tracking</h3>
+          <p className="text-muted">
             Track your package easily with a unique tracking link that will be
             sent to you via email and SMS once your order is dispatched to our
             delivery partner.
@@ -184,7 +181,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div>
-          <p className="text-sm text-gray-500 italic mt-6">
+          <p className="mt-6 text-sm text-muted">
             * Delivery timelines may be affected during peak seasons, sales, or
             unforeseen circumstances. We appreciate your understanding.
           </p>
@@ -206,10 +203,8 @@ const PrivacyPolicy = () => {
   return (
     <PolicyLayout>
       <div className="mb-8">
-        <div className="text-2xl">
-          <Title text1={"Privacy"} text2={" Policy"} />
-        </div>
-        <p className="text-gray-600 mb-6">
+        <h1 className="mb-6 font-display text-h1 uppercase">Privacy <span className="text-accent">Policy</span></h1>
+        <p className="text-muted mb-6">
           Your privacy is important to us. This policy outlines how we collect,
           use, and protect your information.
         </p>
@@ -220,7 +215,7 @@ const PrivacyPolicy = () => {
         isOpen={openSection === "collection"}
         onClick={() => toggleSection("collection")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <p>We collect and use information for the following purposes:</p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
@@ -241,7 +236,7 @@ const PrivacyPolicy = () => {
         isOpen={openSection === "usage"}
         onClick={() => toggleSection("usage")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <ul className="list-disc pl-6 space-y-2">
             <li>Process orders and provide customer service</li>
             <li>Respond to queries and complaints</li>
@@ -257,7 +252,7 @@ const PrivacyPolicy = () => {
         isOpen={openSection === "security"}
         onClick={() => toggleSection("security")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <ul className="list-disc pl-6 space-y-2">
             <li>Implementation of reasonable security measures</li>
             <li>Regular updates to security practices</li>
@@ -268,8 +263,8 @@ const PrivacyPolicy = () => {
         </div>
       </AccordionSection>
 
-      <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-        <p className="text-gray-600">
+      <div className="mt-10 border border-ink p-5">
+        <p className="text-muted">
           For questions about our privacy practices, please contact us at
           monkedition@gmail.com
         </p>
@@ -288,11 +283,9 @@ const TermsOfService = () => {
   return (
     <PolicyLayout>
       <div className="mb-8">
-        <div className="text-2xl">
-          <Title text1={"Terms"} text2={" of Service"} />
-        </div>
+        <h1 className="mb-6 font-display text-h1 uppercase">Terms <span className="text-accent">of Service</span></h1>
 
-        <p className="text-gray-600 mb-6">
+        <p className="text-muted mb-6">
           By accessing and using our website, you agree to these terms and
           conditions. Please read them carefully.
         </p>
@@ -303,7 +296,7 @@ const TermsOfService = () => {
         isOpen={openSection === "applicability"}
         onClick={() => toggleSection("applicability")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <p>
             Welcome to MONKEDITION. By using our exchange portal or placing any
             orders, you agree to adhere to these terms without modifications.
@@ -316,7 +309,7 @@ const TermsOfService = () => {
         isOpen={openSection === "prohibited"}
         onClick={() => toggleSection("prohibited")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <ul className="list-disc pl-6 space-y-2">
             <li>Posting defamatory or offensive content</li>
             <li>Violating intellectual property rights</li>
@@ -332,7 +325,7 @@ const TermsOfService = () => {
         isOpen={openSection === "liability"}
         onClick={() => toggleSection("liability")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <p>
             We are not liable for any direct, indirect, incidental, or
             consequential damages arising from your use of our service or
@@ -346,13 +339,13 @@ const TermsOfService = () => {
         isOpen={openSection === "jurisdiction"}
         onClick={() => toggleSection("jurisdiction")}
       >
-        <div className="space-y-3 text-gray-600">
+        <div className="space-y-3 text-muted">
           <p>These terms are governed by the laws of India.</p>
         </div>
       </AccordionSection>
 
-      <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-        <p className="text-gray-600">
+      <div className="mt-10 border border-ink p-5">
+        <p className="text-muted">
           For any questions about our terms of service, please contact our
           support team at monkedition@gmail.com
         </p>
