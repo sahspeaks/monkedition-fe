@@ -50,8 +50,8 @@ function About() {
             <h2 className="label">Our mission</h2>
             <p className="mt-3 text-muted">
               At Monkedition, our mission is simple: to provide you with unique designs that let your personality shine while
-              offering unbeatable comfort and value. With prices starting at just ₹800, we&apos;re committed to bringing you
-              exceptional designs without breaking the bank.
+              offering unbeatable comfort and value. We&apos;re committed to bringing you exceptional designs at prices that
+              don&apos;t break the bank.
             </p>
           </div>
         </div>

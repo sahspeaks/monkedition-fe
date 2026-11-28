@@ -34,7 +34,7 @@ export const WishlistProvider = ({ children }) => {
   }, [fetchWishlist]);
 
   const addToWishlist = async (productId) => {
-    if (!user) throw new Error("Please log in to add to wishlist");
+    if (!user) throw new Error("Log in to save favourites.");
     try {
       setLoading(true);
       setWishlistItems(await catalog.addToWishlist(productId));
@@ -47,7 +47,7 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const removeFromWishlist = async (productId) => {
-    if (!user?._id) throw new Error("Please log in to remove from wishlist");
+    if (!user?._id) throw new Error("Log in to change your favourites.");
     const previousItems = [...wishlistItems];
     setWishlistItems((items) => items.filter((item) => item?.product?._id !== productId));
     try {

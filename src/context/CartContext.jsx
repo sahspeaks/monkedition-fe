@@ -65,7 +65,7 @@ const useLocalCart = (user, navigate) => {
       setCarts(loadedCarts);
     } catch (error) {
       console.error("Error loading cart:", error);
-      setError("Failed to load cart");
+      setError("Couldn't load your bag.");
     } finally {
       setIsLoading(false);
     }
@@ -90,7 +90,7 @@ const useLocalCart = (user, navigate) => {
       }));
     } catch (error) {
       console.error("Error saving cart:", error);
-      setError("Failed to save cart");
+      setError("Couldn't save your bag.");
       throw error;
     }
   };
@@ -134,7 +134,7 @@ const useLocalCart = (user, navigate) => {
       saveCart(copyCart);
     } catch (error) {
       console.error("Error adding to cart:", error);
-      setError(error.message || "Failed to add item to cart");
+      setError(error.message || "Couldn't add that to your bag.");
       return false;
     }
   };
@@ -154,7 +154,7 @@ const useLocalCart = (user, navigate) => {
     try {
       let copyCart = structuredClone(cart);
       if (!copyCart[itemId]) {
-        throw new Error("Product not found in cart");
+        throw new Error("That item isn't in your bag any more.");
       }
       copyCart[itemId].map((item) => {
         if (item.size === size && item.color === color) {
@@ -176,7 +176,7 @@ const useLocalCart = (user, navigate) => {
       let copyCart = structuredClone(cart);
 
       if (!copyCart[id]) {
-        throw new Error("Product not found in cart");
+        throw new Error("That item isn't in your bag any more.");
       }
 
       copyCart[id] = copyCart[id].filter(
@@ -232,7 +232,7 @@ const useLocalCart = (user, navigate) => {
       return true;
     } catch (error) {
       console.error("Error clearing cart:", error);
-      setError("Failed to clear cart");
+      setError("Couldn't empty your bag.");
       return false;
     }
   };
@@ -292,7 +292,7 @@ const useServerCart = (user, navigate, enabled) => {
       setView(await request);
       return { ok: true };
     } catch (err) {
-      return { ok: false, message: err.message || "Could not update your cart" };
+      return { ok: false, message: err.message || "Couldn't update your bag." };
     }
   }, []);
 
@@ -309,7 +309,7 @@ const useServerCart = (user, navigate, enabled) => {
         setView(await cartApi.fetchCart());
         setError(null);
       } catch (err) {
-        setError({ message: err.message || "Could not load your cart" });
+        setError({ message: err.message || "Couldn't load your bag." });
       } finally {
         setIsLoading(false);
       }
@@ -339,7 +339,7 @@ const useServerCart = (user, navigate, enabled) => {
 
   const updateQuantity = async (itemId, size, color, quantity) => {
     const sku = skuOf(itemId, size, color);
-    if (!sku) return { ok: false, message: "Item not in cart" };
+    if (!sku) return { ok: false, message: "That item isn't in your bag any more." };
     return apply(quantity > 0 ? cartApi.setLineQuantity(sku, quantity) : cartApi.removeLine(sku));
   };
 

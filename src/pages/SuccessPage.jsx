@@ -20,7 +20,7 @@ const SuccessPage = () => {
         </div>
         <div className="flex justify-between gap-4 py-3">
           <dt className="text-muted">Delivery</dt>
-          <dd className="text-right">3–5 business days</dd>
+          <dd className="text-right">Dispatched in 1–2 business days, then 3–7 working days</dd>
         </div>
       </dl>
 

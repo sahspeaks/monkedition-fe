@@ -148,12 +148,12 @@ export const checkoutErrorMessage = (error) => {
       const now = rupees(error.body?.errors?.currentTotal);
       return now
         ? `Prices changed since you opened checkout. The new total is ₹${now}. Please place the order again.`
-        : "Some items are no longer available at this price. Please review your cart.";
+        : "Some items are no longer available at this price. Please review your bag.";
     }
     case "OUT_OF_STOCK":
-      return "Sorry, some items just sold out. Please update your cart and try again.";
+      return "Sorry, some items just sold out. Please update your bag and try again.";
     case "VARIANT_NOT_FOUND":
-      return "Some items in your cart are no longer sold. Please remove them and try again.";
+      return "Some items in your bag are no longer sold. Please remove them and try again.";
     case "QUOTE_EXPIRED":
     case "QUOTE_USED":
     case "QUOTE_STALE":

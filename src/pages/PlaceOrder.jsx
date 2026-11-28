@@ -1241,7 +1241,7 @@ const PlaceOrder = () => {
 
     // Additional business logic validations
     if (!cartSummary || !cartSummary.items || cartSummary.items.length === 0) {
-      setError("Your cart is empty. Please add items before placing an order.");
+      setError("Your bag is empty. Add something before placing an order.");
       return;
     }
 

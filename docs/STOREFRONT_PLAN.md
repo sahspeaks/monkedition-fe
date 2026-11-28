@@ -1,6 +1,6 @@
 # Monkedition storefront redesign
 
-**Status:** Phase 0 built (preview at `/__ui` in dev) · **Date:** 2026-11-26 · **Projects:** monkedition-fe, monkedition-be (small change in Phase 0)
+**Status:** All ten steps built (Phase 0 preview at `/__ui` in dev) · **Date:** 2026-11-26 · **Projects:** monkedition-fe, monkedition-be (small change in Phase 0)
 
 ## 1. Goal
 
@@ -204,7 +204,7 @@ One page per step and per commit, reviewed in the browser on phone and desktop b
 | 7 | **Favourites and search** | `Wishlist.jsx`, `Search.jsx`, `SiteSearch.jsx`, `components/shop/ShopBits.jsx` | **Search panel** drops full width from the top: big Anton field, collection pills while empty, instant results as tiles (rows on phones), `[ SEE ALL RESULTS ]`; typing, keyboard and phone-keyboard behaviour unchanged. **Search page**: its own big search field, result count, sticky FILTER (size, price) / SORT bar and sheets like the shop, removable tags, new empty and error states. **Favourites**: Anton title with count, new cards with ✕ to remove and quick add, logged-out, empty and loading states. Spelling: Favourites everywhere. Old filter buttons removed |
 | 8 | **Account** | Login, Signup, ForgotPassword, ResetPassword, VerifyEmail, Profile, Orders, Receipt, AddressBook, AccountSecurity, OrderReturns, `components/account/*` | Render only; sign-in, sign-up, lockout, Google, password reset, profile update, addresses, pay/cancel/returns logic unchanged. **Split-screen** auth pages (greyscale product photo + wordmark on the left from tablet up, form on the right) with square fields and inline errors. **Account page**: Hi, name; Details / Addresses / Security on the left, Orders on the right. **Order cards** with a status timeline (Placed → Confirmed → Packed → Shipped → Delivered; label for cancelled, failed, refunded, under review). Initials instead of the default avatar picture. Receipt stays light in dark mode for printing. Fixed: /orders spun forever when logged out |
 | 9 | **Content pages** | About, Contact, policies, 404, success, unsubscribe | Same words in the new type and layout. About and Contact use a greyscale product photo instead of the generic stock photos; Contact details are tappable (WhatsApp, email), and Join our team is an email link instead of a coming-soon button. Policy pages: Anton title, mono expandable rows, same text. 404 with giant 4-0-4. Success page restyled. Newsletter box and unused old components removed. Flagged for the copy pass: About says prices from ₹800 (they start at ₹749); success page says 3–5 business days while the shipping policy says dispatch 1–2 days plus 3–7 days delivery |
-| 10 | **Copy pass** | all | Brand-voice microcopy across the shop |
+| 10 | **Copy pass** | messages across the shop | One vocabulary: **bag** (not cart), **favourites** (not wishlist), **log in** (not login) in every toast, error and notice. Facts fixed: About no longer says prices start at ₹800 (they start at ₹749); the success page gives the policy's delivery times (dispatch 1–2 business days, then 3–7 working days). Left as is: cart reminders on the unsubscribe page, because it names the emails |
 
 ## 6. Risks
 

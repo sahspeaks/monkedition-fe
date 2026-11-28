@@ -96,7 +96,7 @@ const Orders = ({ embedded = false }) => {
 
         // Handle specific error cases
         if (err.message.includes("token")) {
-          setError("Session expired. Please login again.");
+          setError("Session expired. Please log in again.");
           logout(); // Assuming you have access to the logout function
         } else {
           setError(err.message || "Error connecting to server");
