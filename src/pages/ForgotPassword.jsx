@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { requestPasswordReset } from "../api/auth";
+import BracketButton from "../components/ui/BracketButton";
+import { AuthLayout, Field, FormMessage } from "../components/account/AuthUI";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -18,46 +20,34 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-canvas py-12 px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 space-y-5">
-        <h1 className="text-2xl font-bold text-gray-900">Forgot your password?</h1>
-        {status === "sent" ? (
-          <p className="text-sm text-gray-600">
-            If that email is registered, a reset link is on its way. It expires in 30 minutes.
-          </p>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
-              />
-            </div>
-            {status === "error" && (
-              <p className="text-xs text-red-600">Something went wrong. Please try again.</p>
-            )}
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-orange-400 text-black disabled:opacity-50"
-            >
-              {status === "sending" ? "Sending..." : "Send reset link"}
-            </button>
-          </form>
-        )}
-        <Link to="/login" className="block text-sm text-orange-700 hover:underline">
-          Back to sign in
-        </Link>
-      </div>
-    </div>
+    <AuthLayout
+      title="Reset password"
+      intro={status === "sent" ? null : "Enter your email and we'll send you a link to choose a new password."}
+    >
+      {status === "sent" ? (
+        <FormMessage tone="ok">If that email is registered, a reset link is on its way. It expires in 30 minutes.</FormMessage>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <Field
+            id="email"
+            type="email"
+            label="Email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            error={status === "error" ? "Something went wrong. Please try again." : null}
+          />
+          <BracketButton type="submit" variant="solid" size="lg" full disabled={status === "sending"}>
+            {status === "sending" ? "Sending…" : "Send reset link"}
+          </BracketButton>
+        </form>
+      )}
+      <Link to="/login" className="mt-6 inline-flex min-h-tap items-center font-mono text-label uppercase text-muted underline hover:text-accent">
+        Back to log in
+      </Link>
+    </AuthLayout>
   );
 };
 

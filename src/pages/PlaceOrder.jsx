@@ -570,7 +570,6 @@ import { colorMap } from "../context/CollectionsContext";
 
 import { Loader2, MapPin } from "lucide-react";
 import BracketButton from "../components/ui/BracketButton";
-import { assets } from "../assets/assets";
 import ProfileInputTile from "../components/ProfileInputTile";
 import {
   ProfileSelectTile,
@@ -1551,7 +1550,6 @@ const PlaceOrder = () => {
                 </div>
               )}
 
-              <img src={assets.payments_options} alt="Accepted payment methods" className="mt-4 h-10 w-auto opacity-80" />
             </div>
           ))}
 

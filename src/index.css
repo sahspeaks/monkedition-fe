@@ -11,8 +11,10 @@
   }
 
   /* Colours as "R G B" so Tailwind's opacity modifiers work (bg-ink/20).
-     Light: black on white. */
-  :root {
+     Light: black on white. `.theme-light` keeps a part light in dark mode
+     (e.g. the printable receipt). */
+  :root,
+  .theme-light {
     color-scheme: light;
     --c-paper: 255 255 255;
     --c-canvas: 255 255 255;
