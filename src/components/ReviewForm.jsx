@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Upload, X } from "lucide-react";
 import { useAuth } from "../context/NewAuthContext";
 import { getMyReview, saveMyReview, uploadReviewPhoto } from "../api/catalog";
+import BracketButton from "./ui/BracketButton";
 
 const MAX_PHOTOS = 3;
 
@@ -72,9 +73,9 @@ const ReviewForm = ({ productId }) => {
   };
 
   return (
-    <form onSubmit={submit} className="border border-gray-200 rounded-xl p-4 space-y-3">
-      <p className="font-medium text-gray-900">Your review</p>
-      {hidden && <p className="text-xs text-gray-500">Our team has hidden this review from the shop.</p>}
+    <form onSubmit={submit} className="mb-6 space-y-4 border border-ink p-5">
+      <p className="label">Your review</p>
+      {hidden && <p className="font-mono text-[0.6875rem] uppercase text-muted">Our team has hidden this review from the shop.</p>}
       <div className="flex gap-1" role="group" aria-label="Rating">
         {[1, 2, 3, 4, 5].map((value) => (
           <button
@@ -83,7 +84,7 @@ const ReviewForm = ({ productId }) => {
             aria-label={`${value} star${value === 1 ? "" : "s"}`}
             aria-pressed={rating === value}
             onClick={() => setRating(value)}
-            className={`text-2xl leading-none ${value <= rating ? "text-amber-500" : "text-gray-300"}`}
+            className={`grid h-tap w-9 place-items-center text-2xl leading-none ${value <= rating ? "text-accent" : "text-line hover:text-muted"}`}
           >
             ★
           </button>
@@ -96,19 +97,19 @@ const ReviewForm = ({ productId }) => {
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="What did you think of it?"
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+        className="w-full border border-line bg-canvas px-3 py-2 text-ink placeholder:text-muted focus:border-ink focus:outline-none"
       />
       <div>
-        <p className="text-sm text-gray-700 mb-2">Add photos (up to {MAX_PHOTOS})</p>
+        <p className="label mb-2 text-muted">Add photos (up to {MAX_PHOTOS})</p>
         <div className="flex flex-wrap gap-2">
           {photos.map((url, index) => (
             <span key={url} className="relative">
-              <img src={url} alt={`Your photo ${index + 1}`} className="h-16 w-16 object-cover rounded border border-gray-200" />
+              <img src={url} alt={`Your photo ${index + 1}`} className="h-16 w-16 bg-photo object-cover" />
               <button
                 type="button"
                 aria-label={`Remove photo ${index + 1}`}
                 onClick={() => setPhotos(photos.filter((photo) => photo !== url))}
-                className="absolute -top-2 -right-2 bg-white border border-gray-300 rounded-full p-0.5"
+                className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border border-ink bg-canvas"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -120,7 +121,7 @@ const ReviewForm = ({ productId }) => {
               aria-label="Add photos"
               disabled={uploading}
               onClick={() => fileRef.current?.click()}
-              className="h-16 w-16 rounded border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-500 disabled:opacity-50"
+              className="flex h-16 w-16 items-center justify-center border border-dashed border-ink text-ink hover:text-accent disabled:opacity-50"
             >
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             </button>
@@ -138,11 +139,11 @@ const ReviewForm = ({ productId }) => {
           }}
         />
       </div>
-      {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
-      {message && <p role="status" className="text-xs text-green-700">{message}</p>}
-      <button type="submit" disabled={busy || uploading} className="px-4 py-2 rounded-lg text-sm font-medium bg-orange-400 text-black disabled:opacity-50">
-        {busy ? "Saving..." : "Save review"}
-      </button>
+      {error && <p role="alert" className="font-mono text-label uppercase text-accent">{error}</p>}
+      {message && <p role="status" className="font-mono text-label uppercase">{message}</p>}
+      <BracketButton type="submit" variant="solid" disabled={busy || uploading}>
+        {busy ? "Saving…" : "Save review"}
+      </BracketButton>
     </form>
   );
 };

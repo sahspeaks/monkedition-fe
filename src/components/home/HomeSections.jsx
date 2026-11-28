@@ -52,7 +52,7 @@ const ROW =
   "flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-gutter px-gutter pb-2 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden";
 const ROW_CARD = "w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[22%] xl:w-[18%]";
 
-function ProductRow({ items }) {
+export function ProductRow({ items }) {
   return (
     <div className={`${ROW} mx-auto max-w-site`}>
       {items === null
@@ -174,13 +174,13 @@ export function PromiseBand() {
 }
 
 /** 03. What this visitor opened lately; hidden until they have opened something. */
-export function RecentlyViewed() {
-  const items = useRecentlyViewed();
+export function RecentlyViewed({ index = 3, excludeId }) {
+  const items = useRecentlyViewed(excludeId);
   if (!items.length) return null;
   return (
     <section className="mt-section">
       <div className="px-site">
-        <SectionLabel index={3}>Recently viewed</SectionLabel>
+        <SectionLabel index={index}>Recently viewed</SectionLabel>
       </div>
       <div className="mt-6 sm:mt-8">
         <ProductRow items={items} />
