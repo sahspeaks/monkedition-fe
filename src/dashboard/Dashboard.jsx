@@ -45,6 +45,7 @@ import Emails from "./pages/Emails";
 import Alerts from "./pages/Alerts";
 import AuditLog from "./pages/AuditLog";
 import Mockups from "./pages/Mockups";
+import "./dashboard.css";
 
 const NAV = [
   { to: "/dashboard", label: "Overview", icon: Home, end: true },
@@ -94,7 +95,7 @@ const Dashboard = () => {
   if (!user.roles?.some((role) => STAFF_ROLES.includes(role))) return <NoAccess />;
 
   return (
-    <div className="min-h-screen bg-canvas md:flex">
+    <div className="min-h-screen bg-canvas font-inter text-gray-900 md:flex">
       <div className="md:hidden flex items-center justify-between bg-gray-900 text-white px-4 py-3">
         <img src={assets.logoNameLight} alt="Monkedition" className="h-7" />
         <button

@@ -49,6 +49,8 @@ import BottomNavBar from "./components/BottomNavbar";
 const Dashboard = lazy(() => import("./dashboard/Dashboard"));
 // Monk Studio: full-screen design-to-product app for staff, also its own chunk.
 const Studio = lazy(() => import("./studio/StudioApp"));
+// Dev-only preview of the storefront foundation; not in production builds.
+const UiPreview = import.meta.env.DEV ? lazy(() => import("./pages/UiPreview")) : null;
 
 // The shop's header and footer, which the dashboard replaces with its own.
 const ShopChrome = ({ children }) =>
@@ -117,6 +119,16 @@ function App() {
                     }
                   />
                   <Route path="/" element={<Home />} />
+                  {UiPreview && (
+                    <Route
+                      path="/__ui"
+                      element={
+                        <Suspense fallback={null}>
+                          <UiPreview />
+                        </Suspense>
+                      }
+                    />
+                  )}
                   <Route path="/about" element={<About />} />
                   <Route path="/cart" element={<Cart />} />
                   <Route

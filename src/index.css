@@ -1,8 +1,50 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Storefront foundation (docs/STOREFRONT_PLAN.md §3–4). */
+@layer base {
+  :root {
+    --gutter: clamp(1rem, 4vw, 2.5rem); /* 16px phones → 40px desktop */
+    --section: clamp(4rem, 10vw, 9rem);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    overflow-x: clip; /* no sideways page scroll; marquees clip in their own box */
+  }
+  /* 16px+ on phones so iOS doesn't zoom into a field on focus */
+  input, select, textarea {
+    font-size: max(16px, 1em);
+  }
+  :focus-visible {
+    outline: 2px solid theme("colors.accent.DEFAULT");
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Small monospace caps: every menu, link, label and price. */
+  .label {
+    @apply font-mono text-label uppercase;
+  }
+  .px-site {
+    @apply mx-auto w-full max-w-site px-gutter;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 a.active hr {
   display: block;
@@ -12,15 +54,6 @@ a.active hr {
   display: block;
 }
 
-* {
-  font-family: Inter, sans-serif;
-}
-.outfit-regular {
-  font-family: "Inter", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-}
 
 ::-webkit-scrollbar {
   display: none;

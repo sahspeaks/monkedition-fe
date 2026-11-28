@@ -1049,6 +1049,8 @@ function Product() {
                 id={item._id}
                 name={item.name}
                 image={item.image}
+                hoverImage={item.hoverImage}
+                badge={item.badge}
                 mrp={item.mrp}
                 price={item.price}
                 colors={item.color || []}

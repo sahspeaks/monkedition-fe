@@ -1,124 +1,140 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Heart, X } from "lucide-react";
 import { ProductTitle } from "./Title";
 import { IconButton } from "./icons";
 import { assets } from "../assets/assets";
-import { useCartContext } from "../context/CartContext";
-import { colorMap } from "../context/CollectionsContext";
+import { BadgeTag } from "./ui/Tag";
+import useCanHover from "../hooks/useCanHover";
+import { GRID_SIZES, sized, srcSetFor } from "../lib/images";
 
+const rupees = (n) => `₹${Number(n ?? 0).toLocaleString("en-IN")}`;
+
+function Photo({ src, alt, className = "", eager = false }) {
+  return (
+    <img
+      src={sized(src, 720)}
+      srcSet={srcSetFor(src)}
+      sizes={GRID_SIZES}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className={`h-full w-full object-cover ${className}`}
+    />
+  );
+}
+
+/**
+ * The shop's product card (docs/STOREFRONT_PLAN.md §4.3): a 4:5 photo on the
+ * render-backdrop tile, badge top-left, wishlist top-right, name and price in
+ * mono caps below. Mouse: the second photo fades in on hover (or the photo
+ * zooms when there is none). Touch: swipe between the two photos.
+ *
+ * `onClick` and `reduceIconSize` are accepted for older callers but unused:
+ * the card is a real link, so "open in new tab" works.
+ */
 export function ProductItem({
   id,
   name,
   image,
+  hoverImage,
   mrp,
   price,
+  badge,
+  discountPercentage,
   like,
   onLikeClick,
   className = "",
-  onClick,
   colors,
-  reduceIconSize = false,
   fromWishlist = false,
+  to,
+  eager = false,
 }) {
-  const discountPercentage = Math.round(((mrp - price) / mrp) * 100);
+  const canHover = useCanHover();
+  const [slide, setSlide] = useState(0);
+  const href = to ?? `/product/${id}`;
+  const onSale = mrp > price;
+  const discount = discountPercentage || (onSale ? Math.round(((mrp - price) / mrp) * 100) : 0);
+  const soldOut = badge === "sold-out";
+  const colourCount = colors?.length ?? 0;
+  const photos = [image, hoverImage].filter(Boolean);
+
+  const toggleLike = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onLikeClick?.(e);
+  };
 
   return (
-    <div
-      className={`group relative ${className} cursor-pointer w-full bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 hover:border-gray-200 transition-all duration-300  `}
-      onClick={onClick}
-      id={id}
-    >
-      {/* Image Container */}
-      <div className="relative w-full overflow-hidden bg-gray-50">
-        <img
-          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-          src={image}
-          alt={name}
-        />
-        
-   
-        {/* Color Variants */}
-        {colors?.length > 0 && (
-          <div className="absolute bottom-3 left-3 flex items-center gap-1 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg border border-white/20">
-            {colors.slice(0, 3).map((code, index) => (
-              <div
-                key={index}
-                className={`w-3 h-3 rounded-full border-2 border-white shadow-sm ${colorMap[code]} transition-transform hover:scale-125`}
-              />
-            ))}
-            {colors.length > 3 && (
-              <span className="text-xs text-gray-700 font-medium ml-1">
-                +{colors.length - 3}
-              </span>
-            )}
-          </div>
+    <Link to={href} id={id} className={`group block w-full ${className}`}>
+      <div className={`relative aspect-[4/5] w-full overflow-hidden bg-photo ${soldOut ? "opacity-60" : ""}`}>
+        {photos.length < 2 ? (
+          <Photo
+            src={image}
+            alt={name}
+            eager={eager}
+            className="transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
+          />
+        ) : canHover ? (
+          <>
+            <Photo src={image} alt={name} eager={eager} />
+            <Photo
+              src={hoverImage}
+              alt=""
+              className="absolute inset-0 opacity-0 transition-opacity duration-500 ease-out-expo group-hover:opacity-100"
+            />
+          </>
+        ) : (
+          <>
+            {/* Touch: swipe sideways between the photos; a tap still opens the product. */}
+            <div
+              className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+            >
+              {photos.map((src, i) => (
+                <div key={src} className="h-full w-full shrink-0 snap-center">
+                  <Photo src={src} alt={i === 0 ? name : ""} eager={eager && i === 0} />
+                </div>
+              ))}
+            </div>
+            <div aria-hidden="true" className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1">
+              {photos.map((src, i) => (
+                <span key={src} className={`h-1 w-4 transition-colors ${i === slide ? "bg-ink" : "bg-ink/20"}`} />
+              ))}
+            </div>
+          </>
         )}
 
-        {/* Wishlist Button */}
-        <div className="absolute top-3 right-3 transition-all duration-300">
+        {badge && (
+          <BadgeTag badge={badge} discountPercent={discount} className="absolute left-2 top-2 sm:left-3 sm:top-3" />
+        )}
+
+        {onLikeClick && (
           <button
-            className={`p-2 rounded-full backdrop-blur-sm transition-all duration-300 hover:scale-110 ${
-              like 
-                ? "bg-red-500/90 hover:bg-red-600/90" 
-                : "bg-white/90 hover:bg-white"
-            } shadow-lg border border-white/20`}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onLikeClick(e);
-            }}
+            type="button"
+            onClick={toggleLike}
+            aria-pressed={fromWishlist ? undefined : Boolean(like)}
+            aria-label={fromWishlist ? `Remove ${name} from favourites` : `Save ${name} to favourites`}
+            className="absolute right-0 top-0 flex h-tap w-tap items-center justify-center text-ink transition-colors hover:text-accent"
           >
-            <img
-              src={like ? (fromWishlist ? assets.cancel : assets.like) : assets.unLike}
-              alt="wishlist"
-              className={`transition-all duration-300 ${
-                reduceIconSize ? "w-4 h-4" : "w-5 h-5"
-              } ${like ? "brightness-0 invert" : ""}`}
-            />
-          </button>
-        </div>
-
-        {/* Overlay for additional interactivity */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300 pointer-events-none" />
-      </div>
-
-      {/* Product Details */}
-      <div className="p-4 space-y-3">
-        {/* Product Name */}
-        <h3 className="text-sm font-medium text-gray-900 line-clamp-2 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
-          {name}
-        </h3>
-
-        {/* Pricing Section */}
-        <div className="space-y-2">
-          {/* Main Price */}
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold text-gray-900">
-              ₹{price?.toLocaleString()}
-            </span>
-            {mrp > price && (
-              <span className="text-sm text-gray-500 line-through">
-                ₹{mrp?.toLocaleString()}
-              </span>
+            {fromWishlist ? (
+              <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            ) : (
+              <Heart className={`h-[18px] w-[18px] ${like ? "fill-accent text-accent" : ""}`} strokeWidth={1.75} />
             )}
-          </div>
-
-          {/* Savings Info */}
-          {discountPercentage > 0 && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">
-                Save ₹{(mrp - price)?.toLocaleString()}
-              </span>
-              <span className="text-xs text-gray-500">
-                ({discountPercentage}% off)
-              </span>
-            </div>
-          )}
-        </div>
+          </button>
+        )}
       </div>
 
-      {/* Subtle shine effect */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-    </div>
+      <div className="mt-2.5 space-y-1 font-mono text-label uppercase sm:mt-3">
+        <h3 className="line-clamp-2 text-ink transition-colors group-hover:text-accent">{name}</h3>
+        <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+          <span className="text-ink">{rupees(price)}</span>
+          {onSale && <s className="text-muted">{rupees(mrp)}</s>}
+        </p>
+        {colourCount > 1 && <p className="text-muted">{colourCount} colours</p>}
+      </div>
+    </Link>
   );
 }
 
