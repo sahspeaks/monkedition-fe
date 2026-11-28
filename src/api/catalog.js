@@ -113,6 +113,10 @@ export const searchProducts = async (query) => {
 };
 
 /** A product by id or slug, with its recommendations, as a v1 product. */
+/** One product's details only (sizes, colours, stock), e.g. for quick add. */
+export const getProductDetail = async (idOrSlug) =>
+  toLegacyProduct(await api.get(`/api/v2/products/${encodeURIComponent(idOrSlug)}`, { auth: false }));
+
 export const getProduct = async (idOrSlug) => {
   const [detail, recommendations] = await Promise.all([
     api.get(`/api/v2/products/${encodeURIComponent(idOrSlug)}`, { auth: false }),

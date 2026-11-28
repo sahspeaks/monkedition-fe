@@ -5,6 +5,7 @@ import { ProductTitle } from "./Title";
 import { IconButton } from "./icons";
 import { assets } from "../assets/assets";
 import { BadgeTag } from "./ui/Tag";
+import QuickAdd from "./shop/QuickAdd";
 import useCanHover from "../hooks/useCanHover";
 import { GRID_SIZES, sized, srcSetFor } from "../lib/images";
 
@@ -29,6 +30,7 @@ function Photo({ src, alt, className = "", eager = false }) {
  * render-backdrop tile, badge top-left, wishlist top-right, name and price in
  * mono caps below. Mouse: the second photo fades in on hover (or the photo
  * zooms when there is none). Touch: swipe between the two photos.
+ * `quickAdd`: a `[ + ]` on hover that adds a size to the bag (mouse only).
  *
  * `onClick` and `reduceIconSize` are accepted for older callers but unused:
  * the card is a real link, so "open in new tab" works.
@@ -49,6 +51,7 @@ export function ProductItem({
   fromWishlist = false,
   to,
   eager = false,
+  quickAdd = false,
 }) {
   const canHover = useCanHover();
   const [slide, setSlide] = useState(0);
@@ -108,6 +111,8 @@ export function ProductItem({
         {badge && (
           <BadgeTag badge={badge} discountPercent={discount} className="absolute left-2 top-2 sm:left-3 sm:top-3" />
         )}
+
+        {quickAdd && canHover && !soldOut && <QuickAdd id={id} name={name} colour={colors?.[0]} />}
 
         {onLikeClick && (
           <button

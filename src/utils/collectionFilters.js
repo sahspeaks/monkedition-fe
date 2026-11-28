@@ -34,6 +34,7 @@ export const readFilters = (params, routeCategory, routeSubcategory) => {
     genders: [...new Set([...genders, ...fandoms.map((key) => key.split(":")[0])])],
     size: params.get("size") || null,
     price: parsePrice(params.get("price")),
+    sort: SORTS.some((option) => option.value === params.get("sort")) ? params.get("sort") : null,
   };
 };
 
@@ -64,6 +65,26 @@ export const toggleFandom = (filters, key) => ({
     ? filters.fandoms.filter((item) => item !== key)
     : [...filters.fandoms, key],
 });
+
+/** Price bands for the filter, as [from, to] (to missing = and up). */
+export const PRICE_BANDS = [[0, 499], [500, 999], [1000, 1499], [1500, 1999], [2000]];
+
+export const priceLabel = (range) =>
+  range.length === 1 ? `₹${range[0]}+` : range[0] === 0 ? `Under ₹${range[1] + 1}` : `₹${range[0]}–${range[1]}`;
+
+/** Sort orders; null (not in the URL) keeps the shop's own order. */
+export const SORTS = [
+  { value: null, label: "Recommended" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+];
+
+/** A sorted copy; the shop's own order for an unknown or empty sort. */
+export const sortProducts = (products, sort) => {
+  if (sort === "price-asc") return [...products].sort((a, b) => a.price - b.price);
+  if (sort === "price-desc") return [...products].sort((a, b) => b.price - a.price);
+  return products;
+};
 
 /** The products that pass the size and price filters. */
 export const filterProducts = (products, { size, price }) =>

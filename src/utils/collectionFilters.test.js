@@ -7,6 +7,8 @@ import {
   readFilters,
   sizesIn,
   slugOf,
+  sortProducts,
+  priceLabel,
   toggleFandom,
   toggleGender,
   uniqueProducts,
@@ -76,4 +78,23 @@ test("a product in two selected fandoms appears once", () => {
 test("slugs match however the link was written", () => {
   assert.equal(slugOf("Anime Verse"), "anime-verse");
   assert.equal(slugOf("anime-verse"), "anime-verse");
+});
+
+test("sorting by price works both ways and leaves the list itself alone", () => {
+  assert.deepEqual(sortProducts(products, "price-desc").map((p) => p._id), ["c", "b", "a"]);
+  assert.deepEqual(sortProducts([...products].reverse(), "price-asc").map((p) => p._id), ["a", "b", "c"]);
+  assert.equal(sortProducts(products, null), products);
+  assert.deepEqual(products.map((p) => p._id), ["a", "b", "c"]);
+});
+
+test("only known sorts are read from the URL", () => {
+  assert.equal(readFilters(new URLSearchParams("sort=price-asc"), "men", "anime").sort, "price-asc");
+  assert.equal(readFilters(new URLSearchParams("sort=hack"), "men", "anime").sort, null);
+  assert.equal(withFilters(new URLSearchParams("sort=price-asc"), { sort: null }).has("sort"), false);
+});
+
+test("price bands read naturally", () => {
+  assert.equal(priceLabel([0, 499]), "Under ₹500");
+  assert.equal(priceLabel([500, 999]), "₹500–999");
+  assert.equal(priceLabel([2000]), "₹2000+");
 });
