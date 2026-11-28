@@ -1,126 +1,106 @@
-import React, { useState, useCallback } from "react";
-import { Title } from "../components/Title";
+import { useState } from "react";
+import { ToastContainer, toast } from "react-toastify";
 import { ProductItem } from "../components/ProductItem";
 import { useWishlist } from "../context/WhislistContext";
 import { useAuth } from "../context/NewAuthContext";
-import { ToastContainer, toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { useCollections } from "../context/CollectionsContext";
+import { shopAllPath } from "../lib/shopLinks";
+import BracketButton from "../components/ui/BracketButton";
+import { ProductCardSkeleton } from "../components/ui/Skeleton";
+import { Notice } from "../components/shop/ShopBits";
 
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 xl:grid-cols-4";
+
+/** Favourites (docs/STOREFRONT_PLAN.md §5 step 7): the saved products, removable with ✕. */
 const Wishlist = () => {
-  const { wishlistItems, loading, error, removeFromWishlist, fetchWishlist } =
-    useWishlist();
-  const { user } = useAuth();
-  const navigate = useNavigate();
+  const { wishlistItems, loading, error, removeFromWishlist } = useWishlist();
+  const { user, isLoading: authLoading } = useAuth();
+  const { CollectionsData } = useCollections();
+  // Hidden at once on ✕, and brought back if removing fails.
+  const [removing, setRemoving] = useState(new Set());
 
-  // Local state to handle optimistic updates
-  const [removingItems, setRemovingItems] = useState(new Set());
+  const items = (wishlistItems || []).filter((item) => item?.product?._id && !removing.has(item.product._id));
+  const shop = shopAllPath(CollectionsData) ?? "/";
 
-  // Get current valid items excluding ones being removed
-  const getCurrentItems = useCallback(() => {
-    return (wishlistItems || []).filter(
-      (item) => item?.product?._id && !removingItems.has(item.product._id)
-    );
-  }, [wishlistItems, removingItems]);
-
-  if (loading) {
-    return (
-      <div className="px-10 min-h-[400px] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="px-10 min-h-[400px] flex items-center justify-center">
-        <div className="text-red-500 text-center">
-          <p className="text-xl font-semibold">Oops! Something went wrong</p>
-          <p className="mt-2">{error}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="px-10 min-h-[400px] flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-xl font-semibold">
-            Please login to view your wishlist
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  const currentItems = getCurrentItems();
-
-  const handleLikeClick = async (e, productId) => {
-    e.preventDefault();
-
-    // Optimistically update UI
-    setRemovingItems((prev) => new Set([...prev, productId]));
-
+  const remove = async (productId) => {
+    setRemoving((prev) => new Set(prev).add(productId));
     try {
       await removeFromWishlist(productId);
-      toast.success("Item removed from wishlist");
-      // On success, refresh the wishlist
-      // await fetchWishlist(user);
-      // toast.success("Wishlist updated");
-    } catch (error) {
-      console.error("Failed to remove item from wishlist:", error);
-      // On error, revert the optimistic update
-      setRemovingItems((prev) => {
-        const newSet = new Set([...prev]);
-        newSet.delete(productId);
-        return newSet;
+      toast.success("Removed from favourites");
+    } catch (err) {
+      console.error("Failed to remove item from wishlist:", err);
+      toast.error("Couldn't remove it. Try again.");
+      setRemoving((prev) => {
+        const next = new Set(prev);
+        next.delete(productId);
+        return next;
       });
     }
   };
-  const handleProductClick = (productId) => {
-    navigate(`/product/${productId}`);
-  };
-  if (currentItems.length === 0) {
-    return (
-      <div className="px-10 min-h-[400px]">
-        <div className="flex justify-between items-center mb-8 text-2xl">
-          <Title text1="Wish" text2=" List" />
-          <div className="w-8 h-8 bg-black rounded-full text-white text-sm flex items-center justify-center">
-            <p>0</p>
-          </div>
-        </div>
-        <div className="text-center py-20">
-          <p className="text-xl text-gray-500">Your wishlist is empty</p>
-        </div>
-      </div>
-    );
-  }
 
-  return (
-    <div className="px-10">
-      <div className="flex justify-between items-center mb-8 text-2xl">
-        <Title text1="Wish" text2=" List" />
-        <div className="w-8 h-8 bg-black rounded-full text-white text-sm flex items-center justify-center">
-          <p>{currentItems.length}</p>
+  const body = () => {
+    if (!user && !authLoading) {
+      return (
+        <Notice
+          title="Log in to see favourites"
+          action={<BracketButton to="/login?returnTo=%2Fwishlist" variant="accent">Log in</BracketButton>}
+        >
+          Tap the ♡ on any product to save it here.
+        </Notice>
+      );
+    }
+    if (loading || authLoading) {
+      return (
+        <div className={GRID}>
+          {Array.from({ length: 4 }, (_, i) => (
+            <ProductCardSkeleton key={i} />
+          ))}
         </div>
-      </div>
-      <ToastContainer />
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8 justify-items-center">
-        {currentItems.map((item) => (
+      );
+    }
+    if (error) {
+      return <Notice title="Couldn't load favourites">{String(error)} Refresh to try again.</Notice>;
+    }
+    if (!items.length) {
+      return (
+        <Notice title="Nothing saved yet" action={<BracketButton to={shop} variant="accent">Start shopping</BracketButton>}>
+          Tap the ♡ on any product to save it here.
+        </Notice>
+      );
+    }
+    return (
+      <div className={GRID}>
+        {items.map(({ product }) => (
           <ProductItem
-            key={item.product._id}
-            id={item.product._id}
-            name={item.product.name || ""}
-            image={item.product.image || ""}
-            price={item.product.price || 0}
-            like={true}
-            fromWishlist={true}
-            reduceIconSize={true}
-            onLikeClick={(e) => handleLikeClick(e, item.product._id)}
-            onClick={() => handleProductClick(item.product._id)}
+            key={product._id}
+            id={product._id}
+            name={product.name || ""}
+            image={product.image || ""}
+            hoverImage={product.hoverImage}
+            badge={product.badge}
+            mrp={product.mrp}
+            price={product.price || 0}
+            colors={product.color}
+            like
+            fromWishlist
+            quickAdd
+            onLikeClick={() => remove(product._id)}
           />
         ))}
       </div>
+    );
+  };
+
+  return (
+    <div className="px-site pb-section pt-8 sm:pt-12">
+      <ToastContainer />
+      <h1 className="font-display text-h1 uppercase">
+        Favourites{" "}
+        {user && !loading && (
+          <span className="align-top font-mono text-label tabular-nums text-muted sm:text-base">[ {items.length} ]</span>
+        )}
+      </h1>
+      <div className="mt-8">{body()}</div>
     </div>
   );
 };

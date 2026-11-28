@@ -1,47 +1,53 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import { assets } from "../assets/assets";
+import { useSearchParams } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import { Search as SearchIcon } from "lucide-react";
 import { searchProducts } from "../api/catalog";
-import PriceRangeSelector from "../components/Buttons/PriceRangeSelector";
-import SizeSelector from "../components/Buttons/SizeSelector";
 import { ProductItem } from "../components/ProductItem";
-import { useWishlist } from "../context/WhislistContext";
+import useLikes from "../hooks/useLikes";
+import { useCollections } from "../context/CollectionsContext";
+import { shopAllPath } from "../lib/shopLinks";
+import BracketButton from "../components/ui/BracketButton";
+import Choice from "../components/ui/Choice";
+import Sheet from "../components/ui/Sheet";
+import { ProductCardSkeleton } from "../components/ui/Skeleton";
+import { ActiveTag, FilterGroup, Notice } from "../components/shop/ShopBits";
 import {
+  PRICE_BANDS,
+  SORTS,
   filterProducts,
   formatPrice,
   parsePrice,
+  priceLabel,
   sizesIn,
+  sortProducts,
   withFilters,
 } from "../utils/collectionFilters";
 
-const RAW_PRICES = [0, 499, 500, 999, 1000, 1499, 1500, 1999, 2000, 2499, 2500];
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 xl:grid-cols-4";
+const sameRange = (a, b) => Boolean(a && b) && a[0] === b[0] && a[1] === b[1];
 
-const Skeleton = () => (
-  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6 w-full">
-    {[1, 2, 3, 4, 5, 6].map((i) => (
-      <div key={i} className="animate-pulse">
-        <div className="aspect-square bg-gray-200 mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-      </div>
-    ))}
-  </div>
-);
-
+/**
+ * Search results (docs/STOREFRONT_PLAN.md §5 step 7). The words, size, price
+ * and sort all live in the URL, like the shop page.
+ */
 function Search() {
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { wishlistItems = [], addToWishlist, removeFromWishlist } = useWishlist() || {};
+  const { isLiked, toggleLike } = useLikes();
+  const { CollectionsData } = useCollections();
   const q = (params.get("q") ?? "").trim();
   const size = params.get("size") || null;
   const price = parsePrice(params.get("price"));
+  const sort = SORTS.some((option) => option.value === params.get("sort")) ? params.get("sort") : null;
 
-  const [showFilter, setShowFilter] = useState(false);
+  const [text, setText] = useState(q);
+  const [panel, setPanel] = useState(null); // "filter", "sort" or null
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(Boolean(q));
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => setText(q), [q]);
 
   useEffect(() => {
     if (!q) {
@@ -71,55 +77,61 @@ function Search() {
     };
   }, [q, attempt]);
 
-  // The server already matched the words, so only size and price apply here.
-  const visible = useMemo(() => filterProducts(products, { size, price }), [products, size, price]);
+  // The server already matched the words, so only size, price and sort apply here.
+  const visible = useMemo(() => sortProducts(filterProducts(products, { size, price }), sort), [products, size, price, sort]);
   const sizes = useMemo(() => sizesIn(products, size), [products, size]);
   const hasFilters = Boolean(size || price);
+  const filterCount = (size ? 1 : 0) + (price ? 1 : 0);
 
   const update = (changes) =>
     setParams(withFilters(new URLSearchParams(window.location.search), changes), { replace: true });
+  const clear = () => update({ size: null, price: null });
 
-  const isLiked = (id) => wishlistItems?.some((item) => item?.product?._id === id) || false;
-  const toggleLike = async (e, id) => {
+  const submit = (e) => {
     e.preventDefault();
-    try {
-      if (isLiked(id)) {
-        await removeFromWishlist(id);
-        toast.success("Item removed from wishlist");
-      } else {
-        await addToWishlist(id);
-        toast.success("Item added to wishlist");
-      }
-    } catch {
-      toast.error("Please check if you are logged in.");
-    }
+    const words = text.trim();
+    if (words) setParams({ q: words });
   };
 
-  const action = (label, onClick) => (
-    <button type="button" onClick={onClick} className="px-4 py-2 rounded-lg text-sm font-medium bg-orange-400 text-black">
-      {label}
-    </button>
-  );
-  const notice = (message, button) => (
-    <div className="flex flex-col items-center justify-center gap-3 h-64 w-full text-center">
-      <p className="text-gray-500 text-lg">{message}</p>
-      {button}
-    </div>
-  );
-
   const results = () => {
-    if (!q) return notice("Use the search button to find products.");
-    if (loading) return <Skeleton />;
-    if (failed) return notice("We could not search right now.", action("Try again", () => setAttempt((n) => n + 1)));
-    if (products.length === 0) {
-      return notice(`No products found for “${q}”. Try a shorter or different word.`, action("Back to home", () => navigate("/")));
+    if (!q) {
+      return (
+        <Notice title="What are you after?">Search by product name, character or collection.</Notice>
+      );
     }
-    if (visible.length === 0) {
-      return notice("No results match your filters.", action("Clear filters", () => update({ size: null, price: null })));
+    if (loading) {
+      return (
+        <div className={GRID}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <ProductCardSkeleton key={i} />
+          ))}
+        </div>
+      );
+    }
+    if (failed) {
+      return (
+        <Notice title="Search is down" action={<BracketButton variant="accent" onClick={() => setAttempt((n) => n + 1)}>Try again</BracketButton>}>
+          We couldn&apos;t search right now.
+        </Notice>
+      );
+    }
+    if (!products.length) {
+      return (
+        <Notice title="No matches" action={<BracketButton to={shopAllPath(CollectionsData) ?? "/"} variant="accent">Shop all</BracketButton>}>
+          Nothing found for &ldquo;{q}&rdquo;. Try a shorter or different word.
+        </Notice>
+      );
+    }
+    if (!visible.length) {
+      return (
+        <Notice title="No matches" action={<BracketButton variant="accent" onClick={clear}>Clear filters</BracketButton>}>
+          Nothing for &ldquo;{q}&rdquo; matches those filters.
+        </Notice>
+      );
     }
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 gap-y-6">
-        {visible.map((item) => (
+      <div className={GRID}>
+        {visible.map((item, i) => (
           <ProductItem
             key={item._id}
             id={item._id}
@@ -130,57 +142,137 @@ function Search() {
             mrp={item.mrp}
             price={item.price}
             colors={item.color || []}
+            eager={i < 4}
+            quickAdd
             like={isLiked(item._id)}
-            onLikeClick={(e) => toggleLike(e, item._id)}
-            onClick={() => navigate(`/product/${item._id}`)}
+            onLikeClick={() => toggleLike(item._id)}
           />
         ))}
       </div>
     );
   };
 
-  const box = `border border-gray-300 pl-5 py-3 mt-6 ${showFilter ? "" : "hidden"} sm:block`;
+  const barButton = "inline-flex min-h-tap items-center font-mono text-label uppercase text-ink hover:text-accent";
 
   return (
-    <div className="min-h-screen flex flex-col sm:flex-row gap-1 sm:gap-10 border-t p-5">
+    <div className="pb-section">
       <ToastContainer />
-      {products.length > 0 && (
-        <div className="min-w-60 sm:w-[28%]">
-          <button
-            type="button"
-            onClick={() => setShowFilter(!showFilter)}
-            aria-expanded={showFilter}
-            className="my-2 text-xl flex items-center cursor-pointer gap-2"
-          >
-            FILTERS
-            <img className={`h-3 sm:hidden ${showFilter ? "rotate-90" : ""}`} src={assets.dropdown_icon} alt="" />
+      <header className="px-site pt-8 sm:pt-12">
+        <p className="label text-muted">Search</p>
+        <form onSubmit={submit} role="search" className="mt-2 flex items-center gap-3 border-b border-ink">
+          <input
+            type="search"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={100}
+            enterKeyHint="search"
+            aria-label="Search products"
+            placeholder="Search products"
+            className="min-w-0 flex-1 bg-transparent py-2 font-display text-h1 uppercase text-ink placeholder:text-line focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          <button type="submit" aria-label="Search" className="grid h-tap w-tap shrink-0 place-items-center hover:text-accent">
+            <SearchIcon className="h-6 w-6" strokeWidth={1.75} />
           </button>
-          {hasFilters && (
-            <button type="button" onClick={() => update({ size: null, price: null })} className="block text-sm text-orange-700 hover:underline">
-              Clear filters
+        </form>
+        {q && (
+          <p className="mt-3 font-mono text-label uppercase text-muted" aria-live="polite">
+            {loading ? "Searching…" : failed ? "" : `${visible.length} ${visible.length === 1 ? "result" : "results"} for “${q}”`}
+          </p>
+        )}
+      </header>
+
+      {products.length > 0 && (
+        <div className="sticky top-14 z-30 mt-6 border-y border-line bg-canvas sm:top-16">
+          <div className="px-site flex h-12 items-center justify-between">
+            <button type="button" onClick={() => setPanel("filter")} className={barButton}>
+              Filter{filterCount > 0 && <span className="ml-1 tabular-nums">({filterCount})</span>}
+              {" +"}
             </button>
-          )}
-          <div className={box}>
-            <p className="mb-3 text-sm font-medium">CHOOSE SIZE</p>
-            <SizeSelector sizes={sizes} selectedSize={size} onSelect={(value) => update({ size: value })} />
-          </div>
-          <div className={box}>
-            <p className="mb-3 text-sm font-medium">PRICE RANGE</p>
-            <PriceRangeSelector rawPrices={RAW_PRICES} selectedRange={price} onSelect={(range) => update({ price: formatPrice(range) })} />
+            <button type="button" onClick={() => setPanel("sort")} className={barButton}>
+              <span className="mr-1 hidden text-muted sm:inline">Sort:</span>
+              {SORTS.find((option) => option.value === sort)?.label}
+              {" +"}
+            </button>
           </div>
         </div>
       )}
 
-      <div className="w-full">
-        {q && (
-          <h1 className="text-lg text-gray-800 mb-6">
-            {loading || failed
-              ? `Searching for “${q}”`
-              : `${visible.length} ${visible.length === 1 ? "result" : "results"} for “${q}”`}
-          </h1>
+      <div className="px-site">
+        {hasFilters && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {size && <ActiveTag onRemove={() => update({ size: null })}>Size: {size}</ActiveTag>}
+            {price && <ActiveTag onRemove={() => update({ price: null })}>{priceLabel(price)}</ActiveTag>}
+            <button type="button" onClick={clear} className="ml-1 min-h-9 font-mono text-label uppercase text-muted underline hover:text-accent">
+              Clear all
+            </button>
+          </div>
         )}
-        {results()}
+        <div className="mt-6 sm:mt-8">{results()}</div>
       </div>
+
+      <Sheet
+        open={panel === "filter"}
+        onClose={() => setPanel(null)}
+        title="Filter"
+        footer={
+          <div className="flex items-center justify-between gap-4">
+            <BracketButton onClick={clear} disabled={!hasFilters}>
+              Clear
+            </BracketButton>
+            <BracketButton variant="solid" onClick={() => setPanel(null)}>
+              Show {visible.length} products
+            </BracketButton>
+          </div>
+        }
+      >
+        {sizes.length > 0 && (
+          <FilterGroup title="Size">
+            {sizes.map((value) => (
+              <Choice key={value} selected={size === value} onClick={() => update({ size: size === value ? null : value })}>
+                {value}
+              </Choice>
+            ))}
+          </FilterGroup>
+        )}
+        <FilterGroup title="Price">
+          {PRICE_BANDS.map((band) => (
+            <Choice
+              key={band.join("-")}
+              selected={sameRange(price, band)}
+              onClick={() => update({ price: sameRange(price, band) ? null : formatPrice(band) })}
+            >
+              {priceLabel(band)}
+            </Choice>
+          ))}
+        </FilterGroup>
+      </Sheet>
+
+      <Sheet open={panel === "sort"} onClose={() => setPanel(null)} title="Sort">
+        <ul role="radiogroup" aria-label="Sort by" className="-mt-2">
+          {SORTS.map((option) => {
+            const selected = sort === option.value;
+            return (
+              <li key={option.label} className="border-b border-line">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => {
+                    update({ sort: option.value });
+                    setPanel(null);
+                  }}
+                  className={`flex min-h-[3.25rem] w-full items-center justify-between font-mono text-label uppercase hover:text-accent ${
+                    selected ? "text-ink" : "text-muted"
+                  }`}
+                >
+                  {option.label}
+                  <span aria-hidden="true">{selected ? "●" : "○"}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
     </div>
   );
 }

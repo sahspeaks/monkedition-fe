@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-/** Text-only header link with a count: `BAG.2`, `FAVORITES.0`. */
+/** Text-only header link with a count: `BAG.2`, `FAVOURITES.0`. */
 export default function CountLink({ label, count, to, onClick, className = "", ...rest }) {
   const classes = `inline-flex min-h-tap items-center font-mono text-label uppercase text-ink transition-colors hover:text-accent ${className}`;
   const text = (

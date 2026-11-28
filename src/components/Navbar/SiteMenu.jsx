@@ -163,7 +163,7 @@ export default function SiteMenu({ open, onClose, favouriteCount }) {
                 ))}
                 <li className="border-b border-line">
                   <Link to="/wishlist" className={rowLink}>
-                    Favorites
+                    Favourites
                     <span className="font-mono text-label tabular-nums text-muted">({favouriteCount})</span>
                   </Link>
                 </li>

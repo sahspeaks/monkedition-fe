@@ -56,7 +56,7 @@ export default function UiPreview() {
         </div>
         <div className="flex flex-wrap gap-6">
           <CountLink label="Bag" count={2} onClick={() => {}} />
-          <CountLink label="Favorites" count={liked.size} onClick={() => {}} />
+          <CountLink label="Favourites" count={liked.size} onClick={() => {}} />
           <CountLink label="Search" onClick={() => {}} />
         </div>
         <div className="max-w-md">

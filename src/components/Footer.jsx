@@ -45,7 +45,7 @@ function Footer() {
   const shop = [
     { label: "Shop all", to: shopAllPath(CollectionsData) },
     ...Object.keys(CollectionsData ?? {}).map((gender) => ({ label: gender, to: genderPath(CollectionsData, gender) })),
-    { label: "Favorites", to: "/wishlist" },
+    { label: "Favourites", to: "/wishlist" },
   ].filter((link) => link.to);
 
   return (

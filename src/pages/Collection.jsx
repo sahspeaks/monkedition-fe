@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
-import { X } from "lucide-react";
 import { ProductItem } from "../components/ProductItem";
 import { useCollections } from "../context/CollectionsContext";
 import useLikes from "../hooks/useLikes";
@@ -9,6 +8,7 @@ import { getProductsInSubcategory } from "../api/catalog";
 import BracketButton from "../components/ui/BracketButton";
 import Choice from "../components/ui/Choice";
 import Sheet from "../components/ui/Sheet";
+import { ActiveTag, FilterGroup, Notice } from "../components/shop/ShopBits";
 import { ProductCardSkeleton } from "../components/ui/Skeleton";
 import {
   PRICE_BANDS,
@@ -27,40 +27,6 @@ import {
 } from "../utils/collectionFilters";
 
 const sameRange = (a, b) => Boolean(a && b) && a[0] === b[0] && a[1] === b[1];
-
-function FilterGroup({ title, children }) {
-  return (
-    <fieldset className="mb-8">
-      <legend className="label mb-3 text-muted">{title}</legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </fieldset>
-  );
-}
-
-/** A removable active filter: `SIZE: M ✕`. */
-function ActiveTag({ children, onRemove }) {
-  return (
-    <button
-      type="button"
-      onClick={onRemove}
-      className="inline-flex min-h-9 items-center gap-2 rounded-full border border-ink px-3 font-mono text-label uppercase text-ink transition-colors hover:bg-ink hover:text-paper"
-    >
-      {children}
-      <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-      <span className="sr-only">(remove)</span>
-    </button>
-  );
-}
-
-function Notice({ title, children, action }) {
-  return (
-    <div className="flex flex-col items-start gap-4 py-16 sm:py-24">
-      <p className="font-display text-h2 uppercase">{title}</p>
-      {children && <p className="max-w-md text-muted">{children}</p>}
-      {action}
-    </div>
-  );
-}
 
 /**
  * The shop page (docs/STOREFRONT_PLAN.md §5 step 3). Everything it shows comes
