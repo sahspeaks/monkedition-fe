@@ -22,7 +22,7 @@ function Headline({ text }) {
       {last && (
         <>
           {" "}
-          <span className="text-accent">{last}</span>
+          <span className="text-accent-bright">{last}</span>
         </>
       )}
     </h1>
@@ -186,13 +186,13 @@ export default function HomeHero() {
 
         {count > 1 && (
           <div className="mt-8 flex items-center gap-4 font-mono text-label uppercase text-always-white sm:absolute sm:bottom-12 sm:right-gutter sm:mt-0">
-            <button type="button" onClick={() => go(-1)} aria-label="Previous slide" className="min-h-tap px-1 hover:text-accent">
+            <button type="button" onClick={() => go(-1)} aria-label="Previous slide" className="min-h-tap px-1 hover:text-accent-bright">
               [ ← ]
             </button>
             <span aria-live="polite" className="tabular-nums">
               {pad((index % count) + 1)} / {pad(count)}
             </span>
-            <button type="button" onClick={() => go(1)} aria-label="Next slide" className="min-h-tap px-1 hover:text-accent">
+            <button type="button" onClick={() => go(1)} aria-label="Next slide" className="min-h-tap px-1 hover:text-accent-bright">
               [ → ]
             </button>
           </div>

@@ -150,7 +150,7 @@ export function GenderTiles() {
             )}
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgb(0_0_0/0.65)] via-transparent to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-gutter">
-              <h2 className="font-display text-h1 uppercase text-always-white transition-colors group-hover:text-accent">
+              <h2 className="font-display text-h1 uppercase text-always-white transition-colors group-hover:text-accent-bright">
                 {gender}
               </h2>
               <span className="mb-1 font-mono text-label uppercase text-always-white">[ Shop {gender} ]</span>

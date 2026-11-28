@@ -3,7 +3,7 @@
 /** Mono caps text link with an orange underline that grows on hover. */
 export const navLink =
   "relative inline-flex min-h-tap items-center font-mono text-label uppercase text-ink transition-colors hover:text-accent " +
-  "after:absolute after:inset-x-0 after:bottom-2.5 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100";
+  "after:absolute after:inset-x-0 after:bottom-2.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100";
 
 /** Square icon button, 44px to tap. */
 export const iconButton =

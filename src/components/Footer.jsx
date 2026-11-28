@@ -49,7 +49,7 @@ function Footer() {
   ].filter((link) => link.to);
 
   return (
-    <footer className="mt-section bg-ink text-paper">
+    <footer className="inverse-surface mt-section bg-ink text-paper">
       {/* The tear is drawn in the page colour over the footer, so nothing shows below it. */}
       <TornEdge seed={31} side="bottom" className="text-canvas" fibre="text-ink" />
       <div className="px-site grid gap-12 pb-12 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-gutter lg:pb-16 lg:pt-16">

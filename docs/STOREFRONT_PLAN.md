@@ -26,8 +26,8 @@ All three share a warm off-white base, so that is the canvas.
 | Heading font | **Anton** (self-hosted via `@fontsource/anton`) |
 | UI / label font | **JetBrains Mono** (already installed) |
 | Body font | **Schibsted Grotesk** (already installed), paragraphs only |
-| Accent | `#FE4F02` orange, meaning "take an action" |
-| Colours | **Three only: black, white and orange.** Greys are tints of black/white. Tags and pills use orange, black, or white with a black border. Text on orange is always black |
+| Accent | **Acid lime** `#C6F135` for backgrounds (buttons, pills, tags, progress) and for words over photos, with black text on it. Text, borders and icons on white use a darker lime `#5A7A00` (5:1) in light mode; dark mode uses the bright lime throughout. The footer, which has the opposite background, swaps the two (`.inverse-surface`). Replaced the original Kivo orange `#FE4F02`, which the dashboard and Studio keep |
+| Colours | **Three only: black, white and acid lime.** Greys are tints of black/white. Tags and pills use lime, black, or white with a black border |
 | Theme | **Light and dark**, switched by a sun/moon toggle (header, drawer, footer) with the same circular reveal as Monk Studio; remembered per browser, light by default. Colours are CSS variables, so dark mode swaps black and white everywhere; the dashboard and Studio are locked to their own palette |
 | Corners | **Square** for everything structural (photos, layout, buttons). **Pills** only for tags and marquee chips |
 | Icons | `lucide-react` line icons in the header (theme, search, favourites, account); BAG (n) stays as text |

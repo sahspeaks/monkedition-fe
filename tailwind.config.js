@@ -34,7 +34,7 @@ export default {
         'out-expo': 'cubic-bezier(.19, 1, .22, 1)',
         jitter: 'cubic-bezier(.5, 0, 0, 1)',
       },
-      // Three colours only: black, white and orange (docs/STOREFRONT_PLAN.md §2).
+      // Three colours only: black, white and acid lime (docs/STOREFRONT_PLAN.md §2).
       // Black, white and the greys between them are CSS variables (src/index.css),
       // so dark mode swaps them in one place. The dashboard and Studio pin the
       // old warm values with the `theme-locked` class.
@@ -47,10 +47,14 @@ export default {
         photo: 'rgb(var(--c-photo) / <alpha-value>)', // behind product photos while they load
         white: 'rgb(var(--c-white) / <alpha-value>)',
         black: 'rgb(var(--c-black) / <alpha-value>)',
-        accent: { DEFAULT: '#FE4F02', hover: '#E04400' },
+        // Acid lime. Backgrounds use the bright lime; text, borders and icons use
+        // --c-accent-text, a darker lime on white in light mode (src/index.css).
+        accent: { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', hover: 'rgb(var(--c-accent-hover) / <alpha-value>)' },
+        // The bright lime as text, for words over photos (the hero headline).
+        'accent-bright': 'rgb(var(--c-accent) / <alpha-value>)',
         // Fixed, for text over photos: the same in both themes.
         always: { white: '#FFFFFF', black: '#0A0A0A' },
-        'on-accent': '#0A0A0A', // text on orange stays black in both themes (6:1)
+        'on-accent': 'rgb(var(--c-on-accent) / <alpha-value>)', // text on lime: black
         gray: {
           50: 'rgb(var(--c-gray-50) / <alpha-value>)',
           100: 'rgb(var(--c-gray-100) / <alpha-value>)',
@@ -92,6 +96,11 @@ export default {
           950: '#0E1E12',
         },
       },
+      // Text, borders, icon fills and carets in the accent use the readable shade.
+      textColor: { accent: { DEFAULT: 'rgb(var(--c-accent-text) / <alpha-value>)', hover: 'rgb(var(--c-accent-text) / <alpha-value>)' } },
+      borderColor: { accent: { DEFAULT: 'rgb(var(--c-accent-text) / <alpha-value>)', hover: 'rgb(var(--c-accent-text) / <alpha-value>)' } },
+      fill: { accent: 'rgb(var(--c-accent-text) / <alpha-value>)' },
+      caretColor: { accent: 'rgb(var(--c-accent-text) / <alpha-value>)' },
       keyframes: {
         'marquee-rtl': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },
         'marquee-ltr': { from: { transform: 'translateX(-50%)' }, to: { transform: 'translateX(0)' } },

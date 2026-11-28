@@ -23,7 +23,7 @@ export function AuthLayout({ title, intro, children }) {
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgb(0_0_0/0.7)] to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-gutter text-always-white">
           <p className="font-display text-h2 uppercase leading-none">
-            Monk<span className="text-accent">edition</span>
+            Monk<span className="text-accent-bright">edition</span>
           </p>
           <p className="mt-3 max-w-sm font-mono text-label uppercase text-always-white/80">
             Track orders, save favourites and check out faster.
