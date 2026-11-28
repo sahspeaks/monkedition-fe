@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { rememberViewed } from "../hooks/useRecentlyViewed";
 import { useNavigate, useParams } from "react-router-dom";
 // Local assets and product data (consider if these should be fetched from an API)
 import { assets } from "../assets/assets";
@@ -359,6 +360,7 @@ function Product() {
       .then((data) => {
         if (stale) return;
         setProduct(data);
+        rememberViewed(data);
         setRelatedProducts(data.recommendations);
         // Open on a colour that can be bought, when there is one.
         const firstColor =

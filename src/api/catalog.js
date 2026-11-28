@@ -92,6 +92,12 @@ export const getFeaturedProducts = async () => {
   return (data.items ?? []).map((item) => toLegacyListItem(item));
 };
 
+/** The newest products, for "Just dropped" on the home page. */
+export const getNewProducts = async (size = 8) => {
+  const data = await api.get(`/api/v2/products?sort=-createdAt&size=${size}`, { auth: false });
+  return (data.items ?? []).map((item) => toLegacyListItem(item));
+};
+
 const SUGGESTIONS = 5;
 
 /** The first few matches, for the search box. */

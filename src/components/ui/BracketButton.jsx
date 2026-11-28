@@ -4,6 +4,8 @@ const VARIANTS = {
   // Text with brackets: Serotoninn's `[ SEE COLLECTION ]`.
   ink: "text-ink hover:text-accent",
   light: "text-paper hover:text-accent",
+  // Over a photo: white in both themes.
+  photo: "text-always-white hover:text-accent",
   accent: "text-accent hover:text-ink",
   // Filled, for the one main action on a screen (ADD TO BAG, CHECKOUT).
   // Ink text on orange: 6:1 contrast, where white would fail.

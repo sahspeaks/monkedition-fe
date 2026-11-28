@@ -1,20 +1,25 @@
-import React from "react";
-import Hero from "../components/Hero";
-
-import OurPolicy from "../components/OurPolicy";
-
-import CollectionsCategory from "../components/CollectionsCategory";
-import FeaturedProducts from "../components/FeaturedProducts";
+import { ToastContainer } from "react-toastify";
+import HomeHero from "../components/home/HomeHero";
+import {
+  CategoryPills,
+  GenderTiles,
+  JustDropped,
+  PromiseBand,
+  RecentlyViewed,
+  StaffPicks,
+} from "../components/home/HomeSections";
 
 function Home() {
   return (
     <div>
-      <Hero />
-      {/* <LatestCollections /> */}
-      {/* <CollectionsView /> */}
-      <FeaturedProducts />
-      <CollectionsCategory />
-      <OurPolicy />
+      <ToastContainer />
+      <HomeHero />
+      <CategoryPills />
+      <JustDropped />
+      <StaffPicks />
+      <GenderTiles />
+      <PromiseBand />
+      <RecentlyViewed />
     </div>
   );
 }

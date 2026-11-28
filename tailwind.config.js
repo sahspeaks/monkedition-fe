@@ -48,6 +48,8 @@ export default {
         white: 'rgb(var(--c-white) / <alpha-value>)',
         black: 'rgb(var(--c-black) / <alpha-value>)',
         accent: { DEFAULT: '#FE4F02', hover: '#E04400' },
+        // Fixed, for text over photos: the same in both themes.
+        always: { white: '#FFFFFF', black: '#0A0A0A' },
         'on-accent': '#0A0A0A', // text on orange stays black in both themes (6:1)
         gray: {
           50: 'rgb(var(--c-gray-50) / <alpha-value>)',

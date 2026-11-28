@@ -179,3 +179,9 @@ a.active hr {
 .group:focus-visible .wordmark-roll {
   transform: translateY(calc(var(--dir, 1) * -100%));
 }
+
+/* Home hero: time until the next slide (HomeHero.jsx). */
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

@@ -99,7 +99,7 @@ export function ProductItem({
             </div>
             <div aria-hidden="true" className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1">
               {photos.map((src, i) => (
-                <span key={src} className={`h-1 w-4 transition-colors ${i === slide ? "bg-ink" : "bg-ink/20"}`} />
+                <span key={src} className={`h-1 w-4 transition-colors ${i === slide ? "bg-always-black" : "bg-always-black/20"}`} />
               ))}
             </div>
           </>
@@ -115,7 +115,7 @@ export function ProductItem({
             onClick={toggleLike}
             aria-pressed={fromWishlist ? undefined : Boolean(like)}
             aria-label={fromWishlist ? `Remove ${name} from favourites` : `Save ${name} to favourites`}
-            className="absolute right-0 top-0 flex h-tap w-tap items-center justify-center text-ink transition-colors hover:text-accent"
+            className="absolute right-0 top-0 flex h-tap w-tap items-center justify-center text-always-black transition-colors hover:text-accent"
           >
             {fromWishlist ? (
               <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
