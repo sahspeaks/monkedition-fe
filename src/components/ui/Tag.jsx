@@ -1,10 +1,9 @@
+// Black, white and orange only.
 const COLOURS = {
-  green: "bg-tag-green text-ink",
-  pink: "bg-tag-pink text-ink",
-  blue: "bg-tag-blue text-ink",
-  accent: "bg-accent text-ink",
+  accent: "bg-accent text-on-accent",
   ink: "bg-ink text-paper",
-  outline: "border border-accent bg-paper/80 text-ink",
+  paper: "border border-ink bg-paper text-ink",
+  outline: "border border-accent bg-paper text-ink",
 };
 
 /** Small monospace caps in a pill. Pills are only ever used for tags. */
@@ -21,10 +20,10 @@ export default function Tag({ color = "ink", children, className = "" }) {
 // The badge codes the catalog API returns (monkedition-be badgeFor).
 const BADGES = {
   "sold-out": { color: "ink", label: "Sold out" },
-  "staff-pick": { color: "pink", label: "Staff pick" },
-  new: { color: "green", label: "New" },
+  "staff-pick": { color: "paper", label: "Staff pick" },
+  new: { color: "accent", label: "New" },
   sale: { color: "accent", label: "Sale" },
-  "top-rated": { color: "blue", label: "Top rated" },
+  "top-rated": { color: "ink", label: "Top rated" },
   "low-stock": { color: "outline", label: "Low stock" },
 };
 

@@ -27,9 +27,10 @@ All three share a warm off-white base, so that is the canvas.
 | UI / label font | **JetBrains Mono** (already installed) |
 | Body font | **Schibsted Grotesk** (already installed), paragraphs only |
 | Accent | `#FE4F02` orange, meaning "take an action" |
-| Tag colours | Green `#79FBA1`, pink `#F7A4D4`, blue `#5C8AFD`, used **only** on product tags and marquee pills |
+| Colours | **Three only: black, white and orange.** Greys are tints of black/white. Tags and pills use orange, black, or white with a black border. Text on orange is always black |
+| Theme | **Light and dark**, switched by a sun/moon toggle (header, drawer, footer) with the same circular reveal as Monk Studio; remembered per browser, light by default. Colours are CSS variables, so dark mode swaps black and white everywhere; the dashboard and Studio are locked to their own palette |
 | Corners | **Square** for everything structural (photos, layout, buttons). **Pills** only for tags and marquee chips |
-| Icons | None in the header: text labels with counts. `lucide-react` for the few icons left elsewhere |
+| Icons | `lucide-react` line icons in the header (theme, search, favourites, account); BAG (n) stays as text |
 | Motion | **framer-motion** (already installed). No GSAP. Lenis smooth scroll only if the site feels flat without it |
 | Accessibility | Monospace labels ≥ 12px with strong contrast; every marquee pauses on hover and stops under `prefers-reduced-motion` |
 
@@ -116,8 +117,8 @@ a phone, so the phone layout is the main design, not a squeezed desktop.
 
 | Page | Phone | Tablet | Desktop |
 |---|---|---|---|
-| Header | One row: `MENU +` · wordmark · `BAG.0` | Same as phone, plus `SEARCH` | Three-part header with stacked links |
-| Menu | Full screen: numbered links, product collage underneath, scrolls | Split screen with a smaller photo | Split screen: photo + links left, collage right |
+| Header | One row: menu · wordmark · search · `BAG (n)` | Same as phone, plus favourites | One row: wordmark · links · icons · `BAG (n)` |
+| Menu | Full-width drawer | 26rem drawer from the right | Not needed: links are in the header; account via the icon |
 | Home hero | Torn split runs **horizontally** (colour on top, greyscale below), headline stacked | Vertical split, smaller type | Vertical split, full-size type |
 | Pill marquee | One row, smaller pills | Two rows | Two rows |
 | Product grid | 2 columns | 3 columns | 4 columns (choice of 3 or 4) |
@@ -128,7 +129,7 @@ a phone, so the phone layout is the main design, not a squeezed desktop.
 | Checkout | One column: steps, summary folded into a `ORDER SUMMARY +` bar | Two columns | Two columns, summary sticky |
 | Footer | Stacked: subscribe, links in 2 columns, wordmark scaled to width | Links in 3 columns | Full layout |
 
-The unused `BottomNavbar` (fully commented out, still imported in `App.jsx`) is
+The phone `BottomNavbar` (half commented out, the rest still live in `App.jsx`) is
 removed. The one-row phone header plus the sticky action bars replace it.
 
 ### 3.4 Done checklist (every page)
@@ -194,7 +195,7 @@ One page per step and per commit, reviewed in the browser on phone and desktop b
 
 | # | Page | Files | What changes |
 |---|---|---|---|
-| 1 | **Header, menu, footer** | `Navbar/*`, `Footer.jsx` | Three-part text header (`MENU + / SHOP ALL / CATEGORIES +` · wordmark · `BAG.0 / SEARCH / FAVORITES.0`); one row on phones. Transparent over the hero, solid after scrolling. **Split-screen menu**: photo + numbered bracket links on the left, featured-product collage on the right. Footer: torn edge into a full-width photo, giant wordmark with the photo showing through, `SUBSCRIBE (LATEST NEWS)` with an underline-only field, torn `DISCOUNT` sticker, mono link grid |
+| 1 | **Header, menu, footer** | `Navbar/*`, `Footer.jsx` | **One-row header**: wordmark · SHOP ALL / MEN / WOMEN / ABOUT · theme, search, favourites, account, `BAG (n)`; phones: menu · wordmark · search · `BAG (n)`. **Side drawer menu** from the right (full width on phones): Shop all, Men/Women with collections that expand, Favorites, About, Contact, account links, theme switch. **Footer**: torn edge, wordmark, Shop / Help / Follow links, © and theme switch. No newsletter block (no sign-up service yet) |
 | 2 | **Home** | `Home.jsx`, `Hero.jsx`, home sections | **Torn-split hero**: one slider image, colour on one side, CSS greyscale on the other, joined by a torn edge; huge Anton headline in ink + orange; `[ SEE COLLECTION ]`. Then the **category pill marquee**, "01. Just dropped", "02. Staff picks", Men/Women tiles, text band, "03. Recently viewed" (stored in the visitor's browser). Delete the dead code in `Hero.jsx` |
 | 3 | **Collection / shop** | `Collection.jsx` | Anton title with mono count (`MEN [ 48 ]`); category pills; `FILTER +` / `SORT +` open a slide-out panel; active filters as removable tags; even grid of the new cards; new empty and loading states |
 | 4 | **Product page** | `Product.jsx` (split into components) | Stacked photos left, sticky panel right: tag, Anton name, mono price, square `[ S ] [ M ] [ L ]`, `[ ADD TO BAG ]`, `DETAILS +` accordions. Then "Complete the look", reviews, FAQ accordion in caps, recently viewed. Swipe gallery on phones |

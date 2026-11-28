@@ -4,10 +4,10 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
-      // Storefront redesign tokens (docs/STOREFRONT_PLAN.md §4.1). The orange,
-      // green and gray scales below stay for the dashboard and older pages.
+      // Storefront redesign tokens (docs/STOREFRONT_PLAN.md §4.1).
       fontFamily: {
         display: ['Anton', 'Impact', '"Arial Narrow"', 'sans-serif'],
         mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
@@ -34,16 +34,35 @@ export default {
         'out-expo': 'cubic-bezier(.19, 1, .22, 1)',
         jitter: 'cubic-bezier(.5, 0, 0, 1)',
       },
+      // Three colours only: black, white and orange (docs/STOREFRONT_PLAN.md §2).
+      // Black, white and the greys between them are CSS variables (src/index.css),
+      // so dark mode swaps them in one place. The dashboard and Studio pin the
+      // old warm values with the `theme-locked` class.
       colors: {
-        paper: '#FCFAF7',
-        ink: '#161412',
-        muted: '#6B645C',
-        line: '#DDD5CA',
-        photo: '#E7E6E3', // Studio render backdrop, so photos blend into the tile
-        accent: { DEFAULT: '#FE4F02', hover: '#E04400', soft: '#FFE4D4' },
-        tag: { green: '#79FBA1', pink: '#F7A4D4', blue: '#5C8AFD' },
-        canvas: '#F8F4EE',
-        black: '#2A2420',
+        paper: 'rgb(var(--c-paper) / <alpha-value>)',
+        canvas: 'rgb(var(--c-canvas) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        photo: 'rgb(var(--c-photo) / <alpha-value>)', // behind product photos while they load
+        white: 'rgb(var(--c-white) / <alpha-value>)',
+        black: 'rgb(var(--c-black) / <alpha-value>)',
+        accent: { DEFAULT: '#FE4F02', hover: '#E04400' },
+        'on-accent': '#0A0A0A', // text on orange stays black in both themes (6:1)
+        gray: {
+          50: 'rgb(var(--c-gray-50) / <alpha-value>)',
+          100: 'rgb(var(--c-gray-100) / <alpha-value>)',
+          200: 'rgb(var(--c-gray-200) / <alpha-value>)',
+          300: 'rgb(var(--c-gray-300) / <alpha-value>)',
+          400: 'rgb(var(--c-gray-400) / <alpha-value>)',
+          500: 'rgb(var(--c-gray-500) / <alpha-value>)',
+          600: 'rgb(var(--c-gray-600) / <alpha-value>)',
+          700: 'rgb(var(--c-gray-700) / <alpha-value>)',
+          800: 'rgb(var(--c-gray-800) / <alpha-value>)',
+          900: 'rgb(var(--c-gray-900) / <alpha-value>)',
+          950: 'rgb(var(--c-gray-950) / <alpha-value>)',
+        },
+        // Older pages and the dashboard; replaced page by page.
         orange: {
           50: '#FFF8F3',
           100: '#FFF1E8',
@@ -69,20 +88,6 @@ export default {
           800: '#22472B',
           900: '#162E1C',
           950: '#0E1E12',
-        },
-        // shifted one step from the theme file so text-gray-500 stays readable as muted text
-        gray: {
-          50: '#FBF9F5',
-          100: '#F1ECE4',
-          200: '#E4DED4',
-          300: '#CFC7BB',
-          400: '#A89F93',
-          500: '#635B52',
-          600: '#635B52',
-          700: '#433D36',
-          800: '#2A2420',
-          900: '#2A2420',
-          950: '#1C1815',
         },
       },
       keyframes: {

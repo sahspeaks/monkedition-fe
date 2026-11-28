@@ -124,7 +124,7 @@ export default function UiPreview() {
             <h2 className="font-display text-h1 uppercase">
               Subscribe <span className="text-h3">(latest drops)</span>
             </h2>
-            <Sticker className="bg-accent text-ink">Discount</Sticker>
+            <Sticker className="bg-accent text-on-accent">Discount</Sticker>
           </div>
         </div>
         <TornEdge seed={23} side="bottom" className="text-ink" fibre="text-canvas" />

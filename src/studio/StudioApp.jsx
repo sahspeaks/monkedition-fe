@@ -77,7 +77,7 @@ const StudioApp = () => {
     <StudioContext.Provider
       value={{ drafts, setDrafts, draftsStatus, draftsError, reloadDrafts, saveState, deleteDraft, modelSets, libraryStatus: library.status, libraryError: library.error, reloadLibrary, addModelSet, removeModelSet, theme, toggleTheme }}
     >
-      <div id="studio-root" className="studio" data-theme={theme}>
+      <div id="studio-root" className="studio theme-locked" data-theme={theme}>
         <Gate>
           <Routes>
             {/* drafts first; with none, Drafts opens a new untitled product */}

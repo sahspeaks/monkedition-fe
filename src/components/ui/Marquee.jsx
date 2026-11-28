@@ -19,13 +19,11 @@ function Track({ children, reverse = false, seconds }) {
 }
 
 const PILL_COLOURS = {
-  green: "bg-tag-green",
-  pink: "bg-tag-pink",
-  blue: "bg-tag-blue",
-  accent: "bg-accent",
-  paper: "bg-paper border border-line",
+  accent: "bg-accent text-on-accent",
+  ink: "bg-ink text-paper",
+  paper: "bg-paper text-ink border border-ink",
 };
-const CYCLE = ["green", "pink", "blue", "paper"];
+const CYCLE = ["accent", "ink", "paper"];
 
 function PillSet({ list, duplicate }) {
   return (
@@ -35,7 +33,7 @@ function PillSet({ list, duplicate }) {
           <Link
             to={item.to}
             tabIndex={duplicate ? -1 : undefined}
-            className={`flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-ink transition-transform duration-500 ease-jitter hover:scale-[1.04] sm:gap-3 sm:py-2 sm:pl-2 sm:pr-6 ${
+            className={`flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 transition-transform duration-500 ease-jitter hover:scale-[1.04] sm:gap-3 sm:py-2 sm:pl-2 sm:pr-6 ${
               PILL_COLOURS[item.color ?? CYCLE[i % CYCLE.length]]
             }`}
           >

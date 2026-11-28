@@ -43,7 +43,6 @@ import Signup from "./pages/Signup";
 import NotFound from "./pages/NotFound";
 
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import BottomNavBar from "./components/BottomNavbar";
 
 // Staff only, and in its own chunk so customers never download it.
 const Dashboard = lazy(() => import("./dashboard/Dashboard"));
@@ -99,7 +98,6 @@ function App() {
                 <ScrollToTop /> {/* Scroll restoration feature */}
                 <ShopChrome>
                   <Navbar />
-                  <BottomNavBar/>
                 </ShopChrome>
                 <Routes>
                   <Route

@@ -14,10 +14,11 @@ const PHONE_LIST_OFFSET = 152;
  * A frosted glass bar floating over the page, like Spotlight. It sits near the
  * top of the screen, where a phone's keyboard cannot cover it.
  * @param {{ onPhone?: boolean, triggerClassName?: (active: boolean) => string, onOpenChange?: (open: boolean) => void }} props
- *   onPhone: the button is the bottom navigation's.
- *   onOpenChange: tells the bottom navigation to step aside while searching.
+ *   onPhone: the button is the phone header's.
+ *   label: text for the button in place of the magnifier icon.
+ *   onOpenChange: called when the panel opens or closes.
  */
-function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
+function SiteSearch({ onPhone = false, triggerClassName, onOpenChange, label }) {
   const listId = useId();
   const navigate = useNavigate();
   const location = useLocation();
@@ -91,7 +92,7 @@ function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
   useEffect(() => {
     if (!open) return undefined;
     const onClickAway = (e) => {
-      // The bottom bar's button closes it by itself.
+      // The search button closes it by itself.
       if (!box.current?.contains(e.target) && !triggerButton.current?.contains(e.target)) {
         setShowList(false);
         close();
@@ -170,7 +171,7 @@ function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
       onClick={() => (open ? close() : setOpen(true))}
       className={triggerClassName ? triggerClassName(open || onResults) : "flex items-center"}
     >
-      <Search className={onPhone ? "w-6 h-6" : "w-5 h-5 text-gray-700"} aria-hidden="true" />
+      {label ?? <Search className={onPhone ? "w-6 h-6" : "w-5 h-5 text-gray-700"} aria-hidden="true" />}
     </button>
   );
 
@@ -277,7 +278,7 @@ function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
     </div>
   );
 
-  // The bottom navigation blurs its background, which would trap a fixed panel
+  // A parent with a backdrop blur or transform would trap a fixed panel
   // inside it, so the panel renders at the top of the page instead.
   return (
     <>

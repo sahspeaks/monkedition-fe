@@ -7,8 +7,8 @@ const VARIANTS = {
   accent: "text-accent hover:text-ink",
   // Filled, for the one main action on a screen (ADD TO BAG, CHECKOUT).
   // Ink text on orange: 6:1 contrast, where white would fail.
-  solid: "bg-accent text-ink hover:bg-accent-hover",
-  dark: "bg-ink text-paper hover:bg-accent hover:text-ink",
+  solid: "bg-accent text-on-accent hover:bg-accent-hover",
+  dark: "bg-ink text-paper hover:bg-accent hover:text-on-accent",
 };
 
 const SIZES = {

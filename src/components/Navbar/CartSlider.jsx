@@ -110,8 +110,8 @@ function CartSlider({ cartVisible, setCartVisible }) {
 
   return (
     <div
-      className={`fixed top-0 right-0 bottom-0 z-50 bg-white flex flex-col transition-all duration-500 ${
-        cartVisible ? "lg:w-[40%] w-[90%]" : "w-0 opacity-0"
+      className={`fixed top-0 right-0 bottom-0 z-50 bg-white flex flex-col overflow-hidden transition-all duration-500 ${
+        cartVisible ? "lg:w-[40%] w-[90%]" : "invisible w-0 opacity-0"
       }`}
     >
       {/* Top Section */}
