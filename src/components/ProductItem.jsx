@@ -56,6 +56,9 @@ export function ProductItem({
   const onSale = mrp > price;
   const discount = discountPercentage || (onSale ? Math.round(((mrp - price) / mrp) * 100) : 0);
   const soldOut = badge === "sold-out";
+  // Cards don't show "New" or the sale percentage (the struck-through price
+  // already says it); other tags, like Sold out, still show.
+  const cardBadge = badge === "new" || badge === "sale" ? null : badge;
   const colourCount = colors?.length ?? 0;
   const photos = [image, hoverImage].filter(Boolean);
 
@@ -105,8 +108,8 @@ export function ProductItem({
           </>
         )}
 
-        {badge && (
-          <BadgeTag badge={badge} discountPercent={discount} className="absolute left-2 top-2 sm:left-3 sm:top-3" />
+        {cardBadge && (
+          <BadgeTag badge={cardBadge} discountPercent={discount} className="absolute left-2 top-2 sm:left-3 sm:top-3" />
         )}
 
         {quickAdd && canHover && !soldOut && <QuickAdd id={id} name={name} colour={colors?.[0]} />}
