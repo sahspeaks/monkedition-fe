@@ -4,10 +4,15 @@
 // "publish hidden" archives it straight away so it can be switched on later.
 import { admin } from "../dashboard/api";
 import { ANGLES } from "./data/sample";
+import { knownSet } from "./shots";
 import { detailLines } from "./details";
 import { skuReport } from "./skus";
 
-const angleOrder = (a) => ANGLES.findIndex((x) => x.key === a);
+/** A photo's place in its set (the order the set lists them), else the standard view order. */
+const angleOrder = (setId, a) => {
+  const i = knownSet(setId)?.angles.indexOf(a) ?? -1;
+  return i >= 0 ? i : ANGLES.findIndex((x) => x.key === a);
+};
 
 /** Kept photos of one colour: the starred main photo first, then by model set and angle. */
 export const photosFor = (draft, code) => {
@@ -17,7 +22,7 @@ export const photosFor = (draft, code) => {
     .sort(([idA, a], [idB, b]) => {
       if (idA === main) return -1;
       if (idB === main) return 1;
-      return draft.modelSetIds.indexOf(a.setId) - draft.modelSetIds.indexOf(b.setId) || angleOrder(a.angle) - angleOrder(b.angle);
+      return draft.modelSetIds.indexOf(a.setId) - draft.modelSetIds.indexOf(b.setId) || angleOrder(a.setId, a.angle) - angleOrder(b.setId, b.angle);
     })
     .map(([, r]) => r.url);
 };

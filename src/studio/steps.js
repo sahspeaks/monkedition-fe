@@ -1,16 +1,17 @@
 // The 8 steps, and the rule that unlocks "Next" on each (docs/STUDIO_PLAN.md §5).
 import { Crosshair, FileText, Images, Palette, Rocket, ScanBarcode, Upload, Users } from "lucide-react";
-import { ANGLES } from "./data/sample";
+import { placementKey } from "./placementStore";
+import { knownSet, spotsOf } from "./shots";
 import { EMPTY_DETAILS, detailsMissing } from "./details";
 import { skusMissing } from "./skus";
 
 const slotsOf = (d) => new Set(d.design.files.map((f) => f.slot));
-/** Every print box this product needs: set × chosen angle × each slot the angle takes and the design has. */
+/** Every print box this product needs: set × chosen photo × each box the photo takes for the design's slots. */
 const usedAnglesNeedingBox = (d) => {
   const slots = slotsOf(d);
   return d.modelSetIds.flatMap((setId) =>
     (d.anglesBySet[setId] ?? []).flatMap((angle) =>
-      (ANGLES.find((a) => a.key === angle)?.takes ?? []).filter((s) => slots.has(s)).map((slot) => `${setId}:${angle}:${slot}`),
+      spotsOf(knownSet(setId), angle, slots).map(({ slot, spot }) => placementKey(setId, angle, slot, spot)),
     ),
   );
 };

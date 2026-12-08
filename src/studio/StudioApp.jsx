@@ -11,6 +11,7 @@ import Drafts from "./Drafts";
 import { useDrafts } from "./useDrafts";
 import { X } from "lucide-react";
 import { BUILTIN_SETS, deleteModelSet, fetchModelSets } from "./modelStore";
+import { rememberSets } from "./shots";
 import { errorText } from "../dashboard/api";
 import { useTheme } from "./useTheme";
 import { Wordmark } from "./ui/Shell";
@@ -58,7 +59,11 @@ const StudioApp = () => {
   useEffect(() => {
     if (isStaff) reloadLibrary();
   }, [isStaff, reloadLibrary]);
-  const modelSets = useMemo(() => [...BUILTIN_SETS, ...library.sets], [library.sets]);
+  const modelSets = useMemo(() => {
+    const sets = [...BUILTIN_SETS, ...library.sets];
+    rememberSets(sets); // the step checks read each photo's print boxes from here
+    return sets;
+  }, [library.sets]);
   const addModelSet = useCallback((set) => setLibrary((l) => ({ ...l, sets: [set, ...l.sets.filter((s) => s.id !== set.id)] })), []);
   const removeModelSet = useCallback(async (id) => {
     await deleteModelSet(id);

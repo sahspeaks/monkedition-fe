@@ -1,8 +1,9 @@
-// What step 5 renders: one photo per model set × chosen angle × colour, with
-// every print that angle takes (a front angle can carry chest and pocket).
+// What step 5 renders: one photo per model set × chosen photo × colour, with
+// every box that photo takes (a front can carry chest and pocket; a collage,
+// two fronts and a back).
 // Each render records a signature of its inputs, so a changed box, colour or
 // design file marks it as outdated.
-import { ANGLES } from "./data/sample";
+import { spotsOf } from "./shots";
 import { DEFAULT_PARAMS, placementKey } from "./placementStore";
 import { colourOf, isDarkFabric } from "./palette";
 
@@ -24,14 +25,14 @@ export const planRenders = (draft, modelSets) => {
     if (!set) continue;
     for (const angle of draft.anglesBySet[setId] ?? []) {
       const src = set.photos?.[angle];
-      const takes = (ANGLES.find((a) => a.key === angle)?.takes ?? []).filter((s) => slots.has(s));
+      const takes = spotsOf(set, angle, slots);
       if (!src || !takes.length) continue;
       for (const code of draft.colours) {
         const colour = colourOf(code);
         if (!colour) continue;
         const prints = takes
-          .map((slot) => {
-            const box = draft.placements[placementKey(setId, angle, slot)];
+          .map(({ slot, spot }) => {
+            const box = draft.placements[placementKey(setId, angle, slot, spot)];
             const file = fileFor(draft, slot, colour);
             return box && file?.url
               ? { slot, design_url: file.url, quad: box.quad, fit: box.fit, anchor: box.anchor === "center" ? "center" : "top", params: { ...DEFAULT_PARAMS, ...box.params } }

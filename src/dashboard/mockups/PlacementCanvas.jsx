@@ -2,7 +2,8 @@
 // proportions, or freely with Alt/Option or free mode), drag inside to move,
 // drag the round handle to rotate (Shift snaps to 15°). The box is edited
 // locally while dragging: each move goes to onDrag (for live drafts) and the
-// final box to onCommit, on release.
+// final box to onCommit, on release. `ghosts` ([{ quad, label }], photo px) are
+// the photo's other boxes, drawn dashed for reference and not editable.
 import { useEffect, useRef, useState } from "react";
 import * as G from "./geometry";
 
@@ -11,7 +12,7 @@ const HIT_RADIUS = 12;
 const ROTATE_STALK = 30; // screen px from the top edge to the rotate handle
 const COLOURS = { tab: "#16a34a", custom: "#ea580c" };
 
-const PlacementCanvas = ({ image, width, height, quad, custom, freeMode, showBox = true, onDrag, onCommit, colour: boxColour, maxHeight = 0.8 }) => {
+const PlacementCanvas = ({ image, width, height, quad, custom, freeMode, showBox = true, onDrag, onCommit, colour: boxColour, maxHeight = 0.8, ghosts }) => {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -52,6 +53,27 @@ const PlacementCanvas = ({ image, width, height, quad, custom, freeMode, showBox
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(image, 0, 0, w, h);
+    (ghosts ?? []).forEach(({ quad: q, label }) => {
+      const pts = q.map(([x, y]) => [x * scale, y * scale]);
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.stroke();
+      if (label) {
+        ctx.font = "600 11px ui-monospace, monospace";
+        const [lx, ly] = pts[0];
+        const tw = ctx.measureText(label).width;
+        ctx.fillStyle = "rgba(0,0,0,0.7)";
+        ctx.fillRect(lx, ly - 16, tw + 8, 16);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(label, lx + 4, ly - 4);
+      }
+      ctx.restore();
+    });
     if (!live || !showBox) return;
 
     const colour = boxColour ?? (custom ? COLOURS.custom : COLOURS.tab);
@@ -78,7 +100,7 @@ const PlacementCanvas = ({ image, width, height, quad, custom, freeMode, showBox
     ctx.fillStyle = "#fff";
     ctx.fill();
     ctx.stroke();
-  }, [image, width, height, scale, live, custom, showBox, boxColour]);
+  }, [image, width, height, scale, live, custom, showBox, boxColour, ghosts]);
 
   const toPhoto = (event) => {
     const rect = canvasRef.current.getBoundingClientRect();

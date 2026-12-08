@@ -1,10 +1,12 @@
-// Saved print boxes: one per model set × angle × slot, shared by every product
-// that uses the set (GET/PUT /api/v2/admin/studio/placements). Boxes are
-// fractions of the photo: (TL, TR, BR, BL), each [x, y] in 0..1.
+// Saved print boxes: one per model set × photo × slot × spot, shared by every
+// product that uses the set (GET/PUT /api/v2/admin/studio/placements). Boxes
+// are fractions of the photo: (TL, TR, BR, BL), each [x, y] in 0..1. Spot
+// numbers a photo's boxes of one slot (a collage takes FR 1 and FR 2); spot 1
+// keeps the key it had before spots existed.
 import { admin } from "../dashboard/api";
 import { mockupsApi } from "../dashboard/mockups/api";
 
-export const placementKey = (setId, angle, slot) => `${setId}:${angle}:${slot}`;
+export const placementKey = (setId, angle, slot, spot = 1) => `${setId}:${angle}:${slot}${spot > 1 ? `:${spot}` : ""}`;
 
 export const DEFAULT_PARAMS = { fold: 0.9, shadow: 1.1, opacity: 0.95, mask: 1 };
 
@@ -35,14 +37,25 @@ export const designIdFor = async (file, { fresh = false } = {}) => {
   return uploaded.id;
 };
 
-/** Renders, re-uploading the design once if the preview service has forgotten it. */
-export const renderPreview = async ({ file, ...body }) => {
-  // uploaded designs are read from Cloudinary at full quality
-  if (file.url) return mockupsApi.studioRender({ ...body, design_url: file.url });
+const designRef = async (file, fresh) => (file.url ? { design_url: file.url } : { design_id: await designIdFor(file, { fresh }) });
+
+/**
+ * Renders, re-uploading designs once if the preview service has forgotten them.
+ * `others` ([{ file, quad, fit, anchor, params }]) are the photo's other boxes,
+ * printed too so the preview shows the whole photo.
+ */
+export const renderPreview = async ({ file, others = [], ...body }) => {
+  const send = async (fresh) => {
+    if (!others.length) return mockupsApi.studioRender({ ...body, ...(await designRef(file, fresh)) });
+    const { quad, fit, anchor, params, ...photo } = body;
+    const all = [{ file, quad, fit, anchor, params }, ...others];
+    const prints = await Promise.all(all.map(async ({ file: f, ...p }) => ({ ...p, ...(await designRef(f, fresh)) })));
+    return mockupsApi.studioRender({ ...photo, prints });
+  };
   try {
-    return await mockupsApi.studioRender({ ...body, design_id: await designIdFor(file) });
+    return await send(false);
   } catch (err) {
     if (err?.status !== 404) throw err;
-    return mockupsApi.studioRender({ ...body, design_id: await designIdFor(file, { fresh: true }) });
+    return send(true);
   }
 };

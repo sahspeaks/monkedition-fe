@@ -9,36 +9,66 @@ import { admin, uploadImage } from "../dashboard/api";
  * @property {string} name
  * @property {"Men"|"Women"} gender
  * @property {"Generated"|"Uploaded"} source
- * @property {string[]} angles   angle keys the set has
+ * @property {string[]} angles   the set's photo ids, in order (see shots.js)
+ * @property {Record<string,string>} photos  photo id → image URL
+ * @property {Record<string,string>} [labels]  names for photos that aren't a standard view
+ * @property {Record<string,Record<string,number>>} [prints]  photo id → boxes per slot ({ FR: 2, BK: 1 })
  * @property {string[]} boxes    angles whose print box is already saved
- * @property {Record<string,string>} photos  angle → image URL
  * @property {boolean} [builtin] ships with Studio; can't be deleted
  */
 
 /**
- * Pre-loaded model sets: photos in public/studio/models/<id>/<angle>.webp
- * (1200×1500, 4:5). To add one, drop its photos in a new folder and add an
- * entry here.
+ * Pre-loaded model sets: photos in public/studio/models/<set id>/ (1200×1500,
+ * 4:5). To add one, drop its photos in a new folder and add an entry here.
+ *
+ * Each shot is one photo:
+ *   id      a standard view ("front", "front_45", "side", "back", "rear_45",
+ *           "closeup") or a name of your own ("collage")
+ *   label   what Studio calls it; defaults to the standard view's name
+ *   prints  how many print boxes of each slot it takes, e.g. { FR: 2, BK: 1 };
+ *           defaults to the standard view's (front: FR + LP, back: BK, side: none)
  */
-const photo = (id, file) => `/studio/models/${id}/${file}.webp`;
+const photo = (id, file, ext = "webp") => `/studio/models/${id}/${file}.${ext}`;
+
+/** A built-in set from its list of shots. */
+const defineSet = ({ shots, ...set }) => ({
+  source: "Generated",
+  builtin: true,
+  boxes: [],
+  ...set,
+  angles: shots.map((s) => s.id),
+  photos: Object.fromEntries(shots.map((s) => [s.id, s.src])),
+  labels: Object.fromEntries(shots.filter((s) => s.label).map((s) => [s.id, s.label])),
+  prints: Object.fromEntries(shots.filter((s) => s.prints).map((s) => [s.id, s.prints])),
+});
+
 export const BUILTIN_SETS = [
-  {
+  defineSet({
     id: "men-01",
     name: "Men 01 · studio grey",
     gender: "Men",
-    source: "Generated",
-    builtin: true,
-    // no straight front shot yet: drop front.webp in the folder and add "front" here
-    angles: ["front_45", "side", "back", "rear_45", "closeup"],
-    boxes: [],
-    photos: {
-      front_45: photo("men-01", "front-45"),
-      side: photo("men-01", "side"),
-      back: photo("men-01", "back"),
-      rear_45: photo("men-01", "rear-45"),
-      closeup: photo("men-01", "closeup"),
-    },
-  },
+    // no straight front shot yet: drop front.webp in the folder and add it here
+    shots: [
+      { id: "front_45", src: photo("men-01", "front-45") },
+      { id: "side", src: photo("men-01", "side") },
+      { id: "back", src: photo("men-01", "back") },
+      { id: "rear_45", src: photo("men-01", "rear-45") },
+      { id: "closeup", src: photo("men-01", "closeup") },
+    ],
+  }),
+  defineSet({
+    id: "men-02",
+    name: "Men 02 · oversized",
+    gender: "Men",
+    shots: [
+      { id: "front", src: photo("men-02", "front", "jpg") },
+      { id: "front_45", label: "Seated", src: photo("men-02", "front-45", "jpg") },
+      { id: "back", src: photo("men-02", "back", "jpg") },
+      { id: "front_back", label: "Front + back", src: photo("men-02", "front-back", "jpg"), prints: { FR: 1, BK: 1 } },
+      // the model and the flat lay both show the front print
+      { id: "collage", label: "Collage", src: photo("men-02", "collage", "jpg"), prints: { FR: 2, BK: 2 } },
+    ],
+  }),
 ];
 
 export const fetchModelSets = async () => (await admin.get("/studio/model-sets")).items ?? [];
@@ -80,16 +110,21 @@ export const toLibraryPhoto = (file) =>
 
 /**
  * Uploads each photo to Cloudinary, then saves the set.
- * @param {{ name: string, gender: string, source: string, photos: Array<{ angle: string, file: File }> }} set
+ * @param {{ name: string, gender: string, source: string, photos: Array<{ angle: string, file: File, label?: string, prints?: Record<string, number> }> }} set
+ *   `angle` is the photo's id; `label` and `prints` as in BUILTIN_SETS
  * @param {(done: number, total: number) => void} [onProgress]
  */
 export const createModelSet = async ({ name, gender, source, photos }, onProgress = () => {}) => {
   const urls = {};
+  const labels = {};
+  const prints = {};
   let done = 0;
   onProgress(0, photos.length);
-  for (const { angle, file } of photos) {
+  for (const { angle, file, label, prints: counts } of photos) {
     urls[angle] = await uploadImage(await toLibraryPhoto(file), { scope: "studio-model", name });
+    if (label) labels[angle] = label;
+    if (counts) prints[angle] = counts;
     onProgress(++done, photos.length);
   }
-  return admin.post("/studio/model-sets", { name, gender, source, angles: Object.keys(urls), photos: urls });
+  return admin.post("/studio/model-sets", { name, gender, source, angles: Object.keys(urls), photos: urls, labels, prints });
 };

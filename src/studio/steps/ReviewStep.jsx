@@ -7,7 +7,7 @@ import { AlertTriangle, Check, CircleDot, ExternalLink, Loader2, Play, RefreshCw
 import { errorText, uploadImage } from "../../dashboard/api";
 import { mockupsApi } from "../../dashboard/mockups/api";
 import { useStudio } from "../context";
-import { angleLabel } from "../data/sample";
+import { shotLabel } from "../shots";
 import { planRenders } from "../renderPlan";
 import Segmented from "../ui/Segmented";
 import { Button } from "../ui/Shell";
@@ -34,7 +34,7 @@ const Card = ({ item, render, main, focused, busy, onFocus, onDecide, onStar }) 
       onDragEnd={(_, info) => (info.offset.x > 110 ? onDecide("keep") : info.offset.x < -110 ? onDecide("reject") : null)}
       className={`relative touch-pan-y border-2 ${focused ? "border-[var(--accent)]" : "border-transparent"}`}
     >
-      <button type="button" onClick={onFocus} onDoubleClick={onStar} className="block w-full text-left" aria-label={`${item.set.name}, ${angleLabel(item.angle)}, ${item.colour.name}`}>
+      <button type="button" onClick={onFocus} onDoubleClick={onStar} className="block w-full text-left" aria-label={`${item.set.name}, ${shotLabel(item.set, item.angle)}, ${item.colour.name}`}>
         <div className={`relative aspect-[4/5] overflow-hidden bg-[var(--panel)] ${render?.status === "reject" ? "opacity-35 grayscale" : ""}`}>
           {render ? (
             <img src={render.url} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -65,7 +65,7 @@ const Card = ({ item, render, main, focused, busy, onFocus, onDecide, onStar }) 
         </div>
       </button>
       <p className="mt-1.5 truncate text-[11px] text-[var(--text-3)]">
-        {angleLabel(item.angle)} · {item.set.name}
+        {shotLabel(item.set, item.angle)} · {item.set.name}
       </p>
     </motion.div>
   );
@@ -338,7 +338,7 @@ const ReviewStep = ({ draft, update, step, index }) => {
         <dt className="text-[var(--text-3)]">Model</dt>
         <dd className="text-right">{focus.set.name}</dd>
         <dt className="text-[var(--text-3)]">Angle</dt>
-        <dd className="text-right">{angleLabel(focus.angle)}</dd>
+        <dd className="text-right">{shotLabel(focus.set, focus.angle)}</dd>
         <dt className="text-[var(--text-3)]">Colour</dt>
         <dd className="flex items-center justify-end gap-2">
           <Swatch hex={focus.colour.fabric} /> {focus.colour.name}

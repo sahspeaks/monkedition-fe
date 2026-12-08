@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, ImagePlus, RefreshCw, Sparkles, Upload, X } from "lucide-react";
 import { ANGLES, MIN_ANGLES, angleLabel } from "../data/sample";
+import { MAX_SPOTS, SLOT_ORDER, standardPrints } from "../shots";
 import { createModelSet } from "../modelStore";
 import { errorText } from "../../dashboard/api";
 import ModelFigure from "../ui/ModelFigure";
@@ -294,7 +295,12 @@ export const Photoshoot = ({ onClose }) => {
 };
 
 // ---------- upload ----------
+// "other" is a photo that isn't one standard view: a collage, front and back side by side
+const OTHER = { key: "other", label: "Other" };
+const TAGS = [...ANGLES, OTHER];
+const defaultPrints = (tag) => (tag === OTHER.key ? { FR: 1, BK: 1 } : standardPrints(tag));
 const ANGLE_WORDS = [
+  ["other", /collage|college|grid|both|duo|layout/i],
   ["closeup", /close|macro|detail/i],
   ["front_45", /front.?45|45.?front|three.?quarter/i],
   ["rear_45", /(back|rear).?45|45.?(back|rear)/i],
@@ -322,7 +328,7 @@ const toThumb = (file) =>
   });
 
 export const UploadSet = ({ onClose, onSave }) => {
-  const [photos, setPhotos] = useState([]); // [{ id, name, thumb, angle }]
+  const [photos, setPhotos] = useState([]); // [{ id, name, thumb, angle, prints, label }]
   const [name, setName] = useState("");
   const [gender, setGender] = useState("Men");
   const [dragging, setDragging] = useState(false);
@@ -330,12 +336,22 @@ export const UploadSet = ({ onClose, onSave }) => {
   const [error, setError] = useState("");
   const picker = useRef(null);
   const tagged = photos.filter((p) => p.angle);
+  const views = new Set(tagged.map((p) => p.angle).filter((a) => a !== OTHER.key)).size;
 
+  // The first photo of a view takes the view's id ("front"); more of the same
+  // view, and "other" photos, get their own ("front-2", "other") and a name.
   const save = async () => {
     setError("");
     setSaving({ done: 0, total: tagged.length });
     try {
-      const photosByAngle = ANGLES.filter((a) => tagged.some((p) => p.angle === a.key)).map((a) => ({ angle: a.key, file: tagged.find((p) => p.angle === a.key).file }));
+      const seen = {};
+      const photosByAngle = tagged.map((p) => {
+        const n = (seen[p.angle] = (seen[p.angle] ?? 0) + 1);
+        const tagLabel = TAGS.find((t) => t.key === p.angle).label;
+        const id = p.angle === OTHER.key || n > 1 ? `${p.angle}-${n}` : p.angle;
+        const label = p.label.trim() || (id === p.angle ? null : `${tagLabel} ${n}`);
+        return { angle: id, file: p.file, prints: p.prints, ...(label ? { label } : {}) };
+      });
       const set = await createModelSet({ name: name.trim(), gender, source: "Uploaded", photos: photosByAngle }, (done, total) => setSaving({ done, total }));
       onSave(set);
     } catch (err) {
@@ -348,15 +364,18 @@ export const UploadSet = ({ onClose, onSave }) => {
     const added = [];
     for (const file of [...list].filter((f) => f.type.startsWith("image/"))) {
       const thumb = await toThumb(file);
-      if (thumb) added.push({ id: Math.random().toString(36).slice(2, 9), name: file.name, file, thumb, angle: guessAngle(file.name) });
+      if (thumb) {
+        const angle = guessAngle(file.name);
+        added.push({ id: Math.random().toString(36).slice(2, 9), name: file.name, file, thumb, angle, prints: angle ? defaultPrints(angle) : {}, label: "" });
+      }
     }
-    setPhotos((all) => {
-      // one photo per angle: a guessed angle already taken stays untagged
-      const used = new Set(all.map((p) => p.angle).filter(Boolean));
-      return [...all, ...added.map((p) => (p.angle && used.has(p.angle) ? { ...p, angle: null } : (used.add(p.angle), p)))];
-    });
+    setPhotos((all) => [...all, ...added]);
   };
-  const tag = (id, angle) => setPhotos((all) => all.map((p) => (p.id === id ? { ...p, angle } : p.angle === angle ? { ...p, angle: null } : p)));
+  // a view can be used more than once (two front shots); each photo keeps its own box counts
+  const tag = (id, angle) => setPhotos((all) => all.map((p) => (p.id === id ? { ...p, angle, prints: defaultPrints(angle) } : p)));
+  const setCount = (id, slot, n) =>
+    setPhotos((all) => all.map((p) => (p.id === id ? { ...p, prints: { ...p.prints, [slot]: Math.max(0, Math.min(MAX_SPOTS, n)) } } : p)));
+  const setLabel = (id, label) => setPhotos((all) => all.map((p) => (p.id === id ? { ...p, label } : p)));
   const close = () => !saving && (!photos.length || window.confirm("Discard these photos?")) && onClose();
 
   return (
@@ -370,7 +389,7 @@ export const UploadSet = ({ onClose, onSave }) => {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h3 className="text-3xl font-semibold tracking-[-0.03em]">Your photoshoot, as a set</h3>
-            <p className="mt-2 max-w-xl text-[var(--text-2)]">One photo per angle. Angles are guessed from file names (front, back, side, 45, close); tag the rest. To offer every shop colour, the photos must show the plain chroma-green tee: Studio recolours it.</p>
+            <p className="mt-2 max-w-xl text-[var(--text-2)]">Tag each photo with its view; views are guessed from file names (front, back, side, 45, close, collage). A view can be used twice, and &ldquo;Other&rdquo; is for collages. Set how many front, pocket and back prints each photo shows. To offer every shop colour, the photos must show the plain chroma-green tee: Studio recolours it.</p>
           </div>
           <Button onClick={() => picker.current.click()}>
             <ImagePlus className="h-4 w-4" /> Add photos
@@ -397,7 +416,7 @@ export const UploadSet = ({ onClose, onSave }) => {
                 <div className="p-3">
                   <p className="mb-2 truncate font-mono text-[11px] text-[var(--text-3)]">{p.name}</p>
                   <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={`Angle for ${p.name}`}>
-                    {ANGLES.map((a) => (
+                    {TAGS.map((a) => (
                       <button
                         key={a.key}
                         type="button"
@@ -410,6 +429,36 @@ export const UploadSet = ({ onClose, onSave }) => {
                       </button>
                     ))}
                   </div>
+                  {p.angle && (
+                    <div className="mt-3 space-y-2">
+                      <div className="grid grid-cols-3 gap-1">
+                        {SLOT_ORDER.map((slot) => {
+                          const n = p.prints[slot] ?? 0;
+                          return (
+                            <div key={slot} className="flex h-7 items-center justify-between border border-[var(--line-2)] text-[10px]">
+                              <button type="button" onClick={() => setCount(p.id, slot, n - 1)} disabled={n === 0} className="h-full px-1.5 text-[var(--text-2)] hover:text-[var(--text)] disabled:opacity-30" aria-label={`Fewer ${slot} prints on ${p.name}`}>
+                                −
+                              </button>
+                              <span className={`font-mono ${n ? "text-[var(--text)]" : "text-[var(--text-3)]"}`}>
+                                {slot} {n}
+                              </span>
+                              <button type="button" onClick={() => setCount(p.id, slot, n + 1)} disabled={n === MAX_SPOTS} className="h-full px-1.5 text-[var(--text-2)] hover:text-[var(--text)] disabled:opacity-30" aria-label={`More ${slot} prints on ${p.name}`}>
+                                +
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <input
+                        value={p.label}
+                        onChange={(e) => setLabel(p.id, e.target.value)}
+                        maxLength={40}
+                        placeholder={p.angle === OTHER.key ? "Name, e.g. Collage" : "Name (optional)"}
+                        aria-label={`Name for ${p.name}`}
+                        className="h-7 w-full border border-[var(--line-2)] bg-transparent px-2 text-[11px] outline-none placeholder:text-[var(--text-3)] focus:border-[var(--text-3)]"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -423,7 +472,7 @@ export const UploadSet = ({ onClose, onSave }) => {
             <Segmented label="Model" options={[["Men", "Men"], ["Women", "Women"]]} value={gender} onChange={setGender} className="w-48" />
           </div>
           <div className="text-right">
-            {photos.length > 0 && tagged.length < MIN_ANGLES && !saving && <p className="mb-2 text-xs text-[var(--accent)]">{tagged.length} of {MIN_ANGLES} recommended angles tagged</p>}
+            {photos.length > 0 && views < MIN_ANGLES && !saving && <p className="mb-2 text-xs text-[var(--accent)]">{views} of {MIN_ANGLES} recommended views tagged</p>}
             {saving && (
               <p className="mb-2 font-mono text-xs text-[var(--text-2)]" aria-live="polite">
                 Uploading {saving.done} / {saving.total}…

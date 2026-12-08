@@ -1,11 +1,11 @@
-// Step 2: pick model sets from the library and the angles this product uses.
-// An angle can be used only if it takes one of the design's slots (FR/LP on
-// front angles, BK on back angles). Done when at least one chosen angle can
+// Step 2: pick model sets from the library and the photos this product uses.
+// A photo can be used only if it takes one of the design's slots (FR/LP on
+// fronts, BK on backs; a collage can take several, see shots.js). Done when at least one chosen angle can
 // show a print (steps.js). Spec: docs/STUDIO_PLAN.md §5.4.
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, CircleDot, Plus, RotateCw, Search, Trash2, Upload } from "lucide-react";
-import { ANGLES, angleLabel } from "../data/sample";
+import { shotLabel, slotsOfShot, spotsOf, spotName } from "../shots";
 import { useStudio } from "../context";
 import ModelFigure from "../ui/ModelFigure";
 import Segmented from "../ui/Segmented";
@@ -15,7 +15,6 @@ import { errorText } from "../../dashboard/api";
 
 const ease = [0.22, 1, 0.36, 1];
 const GREEN = "#00b140";
-const takesOf = (angle) => ANGLES.find((a) => a.key === angle)?.takes ?? [];
 
 /** One angle of a set: its photo if uploaded, else the illustration. */
 const AngleImage = ({ set, angle, className = "" }) =>
@@ -45,7 +44,7 @@ const Cover = ({ set, active }) => {
           <AngleImage set={set} angle={angle} className="h-full w-full" />
         </motion.div>
       </AnimatePresence>
-      <span className="label absolute bottom-2 left-2 bg-[var(--ink)] px-2 py-1 !text-[10px] text-[var(--text)]">{angleLabel(angle)}</span>
+      <span className="label absolute bottom-2 left-2 bg-[var(--ink)] px-2 py-1 !text-[10px] text-[var(--text)]">{shotLabel(set, angle)}</span>
     </div>
   );
 };
@@ -72,7 +71,7 @@ const ModelCard = ({ set, order, focused, onToggle, onFocus }) => {
         <div className="border-t border-[var(--line)] p-3">
           <p className="truncate font-medium">{set.name}</p>
           <p className="mt-1 flex flex-wrap gap-x-2 text-[11px] text-[var(--text-3)]">
-            <span>{set.gender}</span>·<span>{set.source === "Generated" ? "AI" : "Photos"}</span>·<span>{set.angles.length} angles</span>
+            <span>{set.gender}</span>·<span>{set.source === "Generated" ? "AI" : "Photos"}</span>·<span>{set.angles.length} photos</span>
             {set.builtin && (
               <>
                 ·<span className="text-[var(--text-2)]">Built-in</span>
@@ -108,7 +107,7 @@ const ModelsStep = ({ draft, update, step, index }) => {
   const [focusId, setFocusId] = useState(draft.modelSetIds[0] ?? null);
   const [creating, setCreating] = useState(null); // "generate" | "upload"
   const slots = useMemo(() => new Set(draft.design.files.map((f) => f.slot)), [draft.design.files]);
-  const usable = (angle) => takesOf(angle).some((s) => slots.has(s));
+  const usable = (set, angle) => slotsOfShot(set, angle).some((s) => slots.has(s));
 
   const shown = modelSets.filter(
     (m) => (gender === "All" || m.gender === gender) && (source === "All" || m.source === source) && m.name.toLowerCase().includes(query.trim().toLowerCase()),
@@ -131,7 +130,10 @@ const ModelsStep = ({ draft, update, step, index }) => {
     setConfirmDelete(false);
     setDeleteError("");
   }, [focusId]);
-  const chosenAngles = draft.modelSetIds.reduce((n, id) => n + (draft.anglesBySet[id] ?? []).filter(usable).length, 0);
+  const chosenAngles = draft.modelSetIds.reduce((n, id) => {
+    const set = modelSets.find((m) => m.id === id);
+    return n + (draft.anglesBySet[id] ?? []).filter((a) => usable(set, a)).length;
+  }, 0);
 
   const toggleSet = (set) => {
     setFocusId(set.id);
@@ -141,12 +143,15 @@ const ModelsStep = ({ draft, update, step, index }) => {
         ...d,
         modelSetIds: on ? d.modelSetIds.filter((x) => x !== set.id) : [...d.modelSetIds, set.id],
         // a newly picked set starts with every angle that can show a print
-        anglesBySet: on ? d.anglesBySet : { ...d.anglesBySet, [set.id]: d.anglesBySet[set.id] ?? set.angles.filter(usable) },
+        anglesBySet: on ? d.anglesBySet : { ...d.anglesBySet, [set.id]: d.anglesBySet[set.id] ?? set.angles.filter((a) => usable(set, a)) },
       };
     });
   };
-  const setAngles = (setId, list) =>
-    update((d) => ({ ...d, anglesBySet: { ...d.anglesBySet, [setId]: ANGLES.map((a) => a.key).filter((k) => list.includes(k)) } }));
+  // kept in the order the set lists its photos
+  const setAngles = (setId, list) => {
+    const order = modelSets.find((m) => m.id === setId)?.angles ?? list;
+    update((d) => ({ ...d, anglesBySet: { ...d.anglesBySet, [setId]: order.filter((k) => list.includes(k)) } }));
+  };
   const toggleAngle = (setId, angle) => {
     const list = draft.anglesBySet[setId] ?? [];
     setAngles(setId, list.includes(angle) ? list.filter((a) => a !== angle) : [...list, angle]);
@@ -271,20 +276,20 @@ const ModelsStep = ({ draft, update, step, index }) => {
     </div>
   );
 
-  // ---- right: angles for the focused set
+  // ---- right: photos of the focused set
   const picked = Boolean(focus) && draft.modelSetIds.includes(focus.id);
   const list = focus ? (draft.anglesBySet[focus.id] ?? []) : [];
   const inspector = !focus ? (
     <div className="flex h-full flex-col justify-center p-6 text-center">
       <CircleDot className="mx-auto mb-3 h-5 w-5 text-[var(--text-3)]" />
-      <p className="text-sm text-[var(--text-2)]">Pick a model set to choose its angles.</p>
+      <p className="text-sm text-[var(--text-2)]">Pick a model set to choose its photos.</p>
     </div>
   ) : (
     <div className="space-y-6 p-6">
       <div>
         <p className="text-2xl font-medium tracking-[-0.02em]">{focus.name}</p>
         <p className="mt-1 text-xs text-[var(--text-3)]">
-          {focus.gender} · {focus.source === "Generated" ? "AI generated" : "Photoshoot"} · {focus.angles.length} angles
+          {focus.gender} · {focus.source === "Generated" ? "AI generated" : "Photoshoot"} · {focus.angles.length} photos
         </p>
       </div>
       {!picked ? (
@@ -293,9 +298,9 @@ const ModelsStep = ({ draft, update, step, index }) => {
         </Button>
       ) : (
         <div className="flex items-center justify-between">
-          <p className="label text-[var(--text-3)]">Angles for this product</p>
+          <p className="label text-[var(--text-3)]">Photos for this product</p>
           <span className="flex gap-3">
-            <button type="button" onClick={() => setAngles(focus.id, focus.angles.filter(usable))} className="label text-[var(--text-2)] hover:text-[var(--text)]">
+            <button type="button" onClick={() => setAngles(focus.id, focus.angles.filter((a) => usable(focus, a)))} className="label text-[var(--text-2)] hover:text-[var(--text)]">
               All
             </button>
             <button type="button" onClick={() => setAngles(focus.id, [])} className="label text-[var(--text-2)] hover:text-[var(--text)]">
@@ -306,9 +311,12 @@ const ModelsStep = ({ draft, update, step, index }) => {
       )}
       <ul className="border-t border-[var(--line)]">
         {focus.angles.map((angle) => {
-          const ok = usable(angle);
+          const ok = usable(focus, angle);
           const on = list.includes(angle);
-          const why = angle === "side" ? "Shows the fit; no print" : `Needs a ${takesOf(angle).join(" or ")} file`;
+          const takes = slotsOfShot(focus, angle);
+          const why = takes.length ? `Needs a ${takes.join(" or ")} file` : "Shows the fit; no print";
+          const spots = spotsOf(focus, angle, slots);
+          const boxes = spots.map(({ slot, spot }) => spotName(slot, spot, spots.filter((s) => s.slot === slot).length)).join(" · ");
           return (
             <li key={angle} className="border-b border-[var(--line)]">
               <button
@@ -321,9 +329,9 @@ const ModelsStep = ({ draft, update, step, index }) => {
               >
                 <AngleImage set={focus} angle={angle} className="h-14 w-11 shrink-0" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm">{angleLabel(angle)}</span>
+                  <span className="block text-sm">{shotLabel(focus, angle)}</span>
                   <span className="block truncate text-[11px] text-[var(--text-3)]">
-                    {ok ? (focus.boxes?.includes(angle) ? "Print box saved" : "Needs a print box (step 4)") : why}
+                    {ok ? `Print boxes: ${boxes}` : why}
                   </span>
                 </span>
                 <span

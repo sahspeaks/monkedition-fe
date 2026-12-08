@@ -1,5 +1,8 @@
-// Step 4: one print box per model set × angle × slot, saved in the backend and
-// shared by every product that uses the set. The canvas shows the real
+// Step 4: one print box per model set × photo × slot × spot, saved in the
+// backend and shared by every product that uses the set. A photo can take
+// several boxes (a collage: FR 1 on the model, FR 2 on the flat lay, BK 1); the
+// checklist groups them under one thumbnail, and the canvas shows the photo's
+// other boxes dashed while the preview prints them all. The canvas shows the real
 // preview (photo recoloured, design printed); a strip shows the same box on
 // every chosen colour. Spec: docs/STUDIO_PLAN.md §5.6.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -9,7 +12,7 @@ import PlacementCanvas from "../../dashboard/mockups/PlacementCanvas";
 import * as G from "../../dashboard/mockups/geometry";
 import { errorText } from "../../dashboard/api";
 import { useStudio } from "../context";
-import { angleLabel } from "../data/sample";
+import { SLOT_NAMES, shotLabel, spotName } from "../shots";
 import { colourOf, isDarkFabric } from "../palette";
 import { DEFAULT_PARAMS, fetchPlacements, placementKey, renderPreview, savePlacement } from "../placementStore";
 import { mockupsApi } from "../../dashboard/mockups/api";
@@ -20,7 +23,6 @@ import { Button } from "../ui/Shell";
 const W = 1200; // model photos are 1200 × 1500 (4:5); the canvas works in these pixels
 const H = 1500;
 const ACCENT = "#ff4f1a";
-const SLOT_NAMES = { FR: "Front print", BK: "Back print", LP: "Pocket print" };
 const SLIDERS = [
   ["fold", "Fold strength", 0, 2, 0.05],
   ["shadow", "Shadow", 0, 2, 0.05],
@@ -48,11 +50,15 @@ const PlacementStep = ({ draft, update, step, index }) => {
     () =>
       boxesToSet(draft)
         .map((key) => {
-          const [setId, angle, slot] = key.split(":");
+          const [setId, angle, slot, n] = key.split(":");
           const set = modelSets.find((m) => m.id === setId);
-          return set?.photos?.[angle] ? { key, setId, angle, slot, set, src: set.photos[angle] } : null;
+          return set?.photos?.[angle] ? { key, setId, angle, slot, spot: Number(n ?? 1), set, src: set.photos[angle], photoKey: `${setId}:${angle}` } : null;
         })
-        .filter(Boolean),
+        .filter(Boolean)
+        .map((it, _, all) => {
+          const count = all.filter((o) => o.photoKey === it.photoKey && o.slot === it.slot).length;
+          return { ...it, count, name: spotName(it.slot, it.spot, count) };
+        }),
     [draft, modelSets],
   );
   const [currentKey, setCurrentKey] = useState(() => items.find((i) => !draft.placements[i.key])?.key ?? items[0]?.key ?? null);
@@ -73,7 +79,7 @@ const PlacementStep = ({ draft, update, step, index }) => {
     fetchPlacements(draft.modelSetIds)
       .then((list) => {
         if (!live) return;
-        const found = Object.fromEntries(list.map((p) => [placementKey(p.setId, p.angle, p.slot), p]));
+        const found = Object.fromEntries(list.map((p) => [placementKey(p.setId, p.angle, p.slot, p.spot ?? 1), p]));
         update((d) => ({ ...d, placements: { ...d.placements, ...found } }));
         setLoadState({ loading: false, error: "" });
       })
@@ -120,6 +126,17 @@ const PlacementStep = ({ draft, update, step, index }) => {
     return files.find((f) => f.slot === slot && f.variant === (dark ? "dark" : "normal")) ?? files.find((f) => f.slot === slot && f.variant === "normal") ?? files.find((f) => f.slot === slot);
   };
 
+  // the photo's other boxes: dashed on the canvas, printed in the preview
+  const others = useMemo(
+    () => (item ? items.filter((it) => it.photoKey === item.photoKey && it.key !== item.key).map((it) => ({ it, box: boxFor(it) })).filter((o) => o.box) : []),
+    [item, items, boxFor],
+  );
+  const ghosts = useMemo(() => others.map(({ it, box: b }) => ({ quad: toPx(b.quad), label: it.name })), [others]);
+  const otherPrints = (colour) =>
+    others
+      .map(({ it, box: b }) => ({ file: fileFor(it.slot, colour), quad: b.quad, fit: b.fit, anchor: b.anchor === "center" ? "center" : "top", params: b.params }))
+      .filter((o) => o.file);
+
   // ---- live preview: drafts while dragging, a sharp render when still ----
   const [image, setImage] = useState(null);
   const [renderState, setRenderState] = useState({ busy: false, error: "" });
@@ -128,10 +145,10 @@ const PlacementStep = ({ draft, update, step, index }) => {
   const requestFor = useCallback(
     (quad, w) =>
       item && box && previewColour
-        ? { file: fileFor(item.slot, previewColour), src: item.src, hex: previewColour.fabric, quad, fit: box.fit, anchor: box.anchor === "center" ? "center" : "top", params: box.params, w }
+        ? { file: fileFor(item.slot, previewColour), others: otherPrints(previewColour), src: item.src, hex: previewColour.fabric, quad, fit: box.fit, anchor: box.anchor === "center" ? "center" : "top", params: box.params, w }
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [item, box, previewColour, files, draft.variantByColour],
+    [item, box, previewColour, files, draft.variantByColour, others],
   );
   const show = async (blob, mine) => {
     const img = await loadImage(URL.createObjectURL(blob));
@@ -166,9 +183,11 @@ const PlacementStep = ({ draft, update, step, index }) => {
     return () => {
       live = false;
     };
-  }, [item]);
+    // a new photo, not a new box on the same photo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item?.src]);
 
-  const renderKey = JSON.stringify([item?.key, box, previewColour?.code]);
+  const renderKey = JSON.stringify([item?.key, box, previewColour?.code, ghosts]);
   useEffect(() => {
     const body = box && requestFor(box.quad, 600);
     if (!body?.file) return undefined;
@@ -189,7 +208,7 @@ const PlacementStep = ({ draft, update, step, index }) => {
 
   // ---- the same box on every chosen colour ----
   const [strip, setStrip] = useState({});
-  const stripKey = JSON.stringify([item?.key, box, draft.colours]);
+  const stripKey = JSON.stringify([item?.key, box, draft.colours, ghosts]);
   useEffect(() => {
     if (!item || !box) return undefined;
     let live = true;
@@ -197,7 +216,7 @@ const PlacementStep = ({ draft, update, step, index }) => {
       colours.forEach((c) => {
         const file = fileFor(item.slot, c);
         if (!file) return;
-        renderPreview({ file, src: item.src, hex: c.fabric, quad: box.quad, fit: box.fit, anchor: box.anchor === "center" ? "center" : "top", params: box.params, w: 300 })
+        renderPreview({ file, others: otherPrints(c), src: item.src, hex: c.fabric, quad: box.quad, fit: box.fit, anchor: box.anchor === "center" ? "center" : "top", params: box.params, w: 300 })
           .then((blob) => live && setStrip((s) => ({ ...s, [`${item.key}:${c.code}`]: URL.createObjectURL(blob) })))
           .catch(() => {});
       });
@@ -215,7 +234,7 @@ const PlacementStep = ({ draft, update, step, index }) => {
     setSaving(true);
     setSaveError("");
     try {
-      const saved = await savePlacement({ setId: item.setId, angle: item.angle, slot: item.slot, quad: box.quad, fit: box.fit, anchor: box.anchor === "center" ? "center" : "top", params: box.params });
+      const saved = await savePlacement({ setId: item.setId, angle: item.angle, slot: item.slot, spot: item.spot, quad: box.quad, fit: box.fit, anchor: box.anchor === "center" ? "center" : "top", params: box.params });
       update((d) => ({ ...d, placements: { ...d.placements, [item.key]: saved } }));
       setEdits((e) => {
         const next = { ...e };
@@ -292,38 +311,74 @@ const PlacementStep = ({ draft, update, step, index }) => {
         Next needing a box <ArrowRight className="h-4 w-4" />
       </Button>
       {loadState.error && <p className="text-xs text-[var(--error)]">Couldn&apos;t load saved boxes: {loadState.error}</p>}
-      {groups.map(({ set, list }) => (
-        <div key={set.id}>
-          <p className="label mb-2 text-[var(--text-3)]">{set.name}</p>
-          <ul className="border-t border-[var(--line)]">
-            {list.map((it) => {
-              const status = statusOf(it);
-              return (
-                <li key={it.key} className="border-b border-[var(--line)]">
-                  <button type="button" onClick={() => setCurrentKey(it.key)} aria-current={it.key === item?.key ? "true" : undefined} className={`flex w-full items-center gap-3 py-2 pr-1 text-left transition-colors hover:bg-[var(--panel)] ${it.key === item?.key ? "bg-[var(--panel)]" : ""}`}>
-                    <img src={it.src} alt="" className="h-14 w-11 shrink-0 object-cover" />
+      {groups.map(({ set, list }) => {
+        // one row per photo, with a chip for each of its boxes
+        const photos = list.reduce((acc, it) => {
+          const row = acc.find((r) => r.photoKey === it.photoKey);
+          if (row) row.boxes.push(it);
+          else acc.push({ photoKey: it.photoKey, angle: it.angle, src: it.src, boxes: [it] });
+          return acc;
+        }, []);
+        return (
+          <div key={set.id}>
+            <p className="label mb-2 text-[var(--text-3)]">{set.name}</p>
+            <ul className="border-t border-[var(--line)]">
+              {photos.map((row) => {
+                const current = row.photoKey === item?.photoKey;
+                const done = row.boxes.filter((it) => statusOf(it) === "saved").length;
+                return (
+                  <li key={row.photoKey} className={`flex gap-3 border-b border-[var(--line)] py-2 pr-1 ${current ? "bg-[var(--panel)]" : ""}`}>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentKey((row.boxes.find((it) => statusOf(it) !== "saved") ?? row.boxes[0]).key)}
+                      className="shrink-0"
+                      aria-label={`${shotLabel(set, row.angle)}: open the next box`}
+                    >
+                      <img src={row.src} alt="" className="h-14 w-11 object-cover" />
+                    </button>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm">{angleLabel(it.angle)}</span>
-                      <span className="block text-[11px] text-[var(--text-3)]">
-                        <span className={`font-mono ${it.key === item?.key ? "text-[var(--accent)]" : ""}`}>{it.slot}</span> · {SLOT_NAMES[it.slot]}
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="truncate text-sm">{shotLabel(set, row.angle)}</span>
+                        <span className={`font-mono text-[10px] ${done === row.boxes.length ? "text-[var(--success)]" : "text-[var(--text-3)]"}`}>
+                          {done}/{row.boxes.length}
+                        </span>
+                      </span>
+                      <span className="mt-1.5 flex flex-wrap gap-1">
+                        {row.boxes.map((it) => {
+                          const status = statusOf(it);
+                          const active = it.key === item?.key;
+                          return (
+                            <button
+                              key={it.key}
+                              type="button"
+                              onClick={() => setCurrentKey(it.key)}
+                              aria-current={active ? "true" : undefined}
+                              title={`${SLOT_NAMES[it.slot]}${it.count > 1 ? ` ${it.spot}` : ""}: ${status === "saved" ? "saved" : status === "unsaved" ? "unsaved changes" : "needs a box"}`}
+                              className={`flex h-6 items-center gap-1 border px-1.5 font-mono text-[10px] transition-colors ${
+                                active
+                                  ? "border-[var(--accent)] text-[var(--accent)]"
+                                  : status === "saved"
+                                    ? "border-[var(--line-2)] text-[var(--success)] hover:border-[var(--text-3)]"
+                                    : status === "unsaved"
+                                      ? "border-[var(--accent)]/50 text-[var(--accent)] hover:border-[var(--accent)]"
+                                      : "border-dashed border-[var(--line-2)] text-[var(--text-3)] hover:text-[var(--text)]"
+                              }`}
+                            >
+                              {status === "saved" && <Check className="h-3 w-3" />}
+                              {it.name}
+                              {status === "unsaved" && <span aria-hidden="true">•</span>}
+                            </button>
+                          );
+                        })}
                       </span>
                     </span>
-                    {status === "saved" ? (
-                      <span className="label flex items-center gap-1 !text-[10px] text-[var(--success)]">
-                        <Check className="h-3 w-3" /> Saved
-                      </span>
-                    ) : status === "unsaved" ? (
-                      <span className="label !text-[10px] text-[var(--accent)]">Unsaved</span>
-                    ) : (
-                      <span className="label !text-[10px] text-[var(--text-3)]">Needs box</span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
     </div>
   );
 
@@ -364,20 +419,20 @@ const PlacementStep = ({ draft, update, step, index }) => {
 
       {!item ? (
         <div className="flex h-72 flex-col items-center justify-center border border-dashed border-[var(--line-2)] text-center text-sm text-[var(--text-2)]">
-          No angle in this product takes one of the design&apos;s prints. Go back to Models and choose angles.
+          No photo in this product takes one of the design&apos;s prints. Go back to Models and choose photos.
         </div>
       ) : (
         <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_14rem]">
           <div className="relative">
             <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <span className="font-medium">{item.set.name}</span>
-              <span className="text-[var(--text-3)]">{angleLabel(item.angle)}</span>
-              <span className="font-mono text-[var(--accent)]">{item.slot}</span>
+              <span className="text-[var(--text-3)]">{shotLabel(item.set, item.angle)}</span>
+              <span className="font-mono text-[var(--accent)]">{item.name}</span>
               <span className="text-[var(--text-3)]">{SLOT_NAMES[item.slot]}</span>
               {renderState.busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--text-3)]" aria-label="Rendering" />}
             </p>
             {image && quadPx ? (
-              <PlacementCanvas image={image} width={W} height={H} quad={quadPx} colour={ACCENT} freeMode={freeMode} maxHeight={0.68} onDrag={(q) => draftRender(requestFor(toFr(q), 600))} onCommit={setQuadPx} />
+              <PlacementCanvas image={image} width={W} height={H} quad={quadPx} colour={ACCENT} freeMode={freeMode} maxHeight={0.68} ghosts={ghosts} onDrag={(q) => draftRender(requestFor(toFr(q), 600))} onCommit={setQuadPx} />
             ) : (
               <div className="mx-auto aspect-[4/5] max-h-[68vh] animate-pulse bg-[var(--panel-2)]" />
             )}
@@ -419,9 +474,12 @@ const PlacementStep = ({ draft, update, step, index }) => {
   ) : (
     <div className="space-y-6 p-6">
       <div>
-        <p className="text-2xl font-medium tracking-[-0.02em]">{SLOT_NAMES[item.slot]}</p>
+        <p className="text-2xl font-medium tracking-[-0.02em]">
+          {SLOT_NAMES[item.slot]}
+          {item.count > 1 && ` ${item.spot}`}
+        </p>
         <p className="mt-1 text-xs text-[var(--text-3)]">
-          {item.set.name} · {angleLabel(item.angle)}
+          {item.set.name} · {shotLabel(item.set, item.angle)}
         </p>
       </div>
       <div>

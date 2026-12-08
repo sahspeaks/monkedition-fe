@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, Reorder, motion } from "framer-motion";
 import { Check, CircleDot, GripVertical, Loader2, Search, X } from "lucide-react";
 import { useStudio } from "../context";
-import { angleLabel } from "../data/sample";
+import { shotLabel } from "../shots";
 import { GROUPS, PALETTE, colourOf, isDarkFabric } from "../palette";
 import { loadRecolor, useRecolor } from "../useRecolor";
 import Segmented from "../ui/Segmented";
@@ -171,7 +171,7 @@ const ColoursStep = ({ draft, update, step, index }) => {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
           <div>
             {shown ? (
-              <Recoloured src={shot.src} hex={shown.fabric} className="aspect-[4/5] w-full border border-[var(--line)]" alt={`${shot.set.name}, ${angleLabel(shot.angle)}, ${shown.name}`} />
+              <Recoloured src={shot.src} hex={shown.fabric} className="aspect-[4/5] w-full border border-[var(--line)]" alt={`${shot.set.name}, ${shotLabel(shot.set, shot.angle)}, ${shown.name}`} />
             ) : (
               <img src={shot.src} alt="" className="aspect-[4/5] w-full border border-[var(--line)] object-cover" />
             )}
@@ -181,7 +181,7 @@ const ColoursStep = ({ draft, update, step, index }) => {
                 <span className="font-medium">{shown ? shown.name : "Base photo"}</span>
               </span>
               <span className="text-xs text-[var(--text-3)]">
-                {shot.set.name} · {angleLabel(shot.angle)}
+                {shot.set.name} · {shotLabel(shot.set, shot.angle)}
               </span>
             </p>
           </div>
@@ -191,8 +191,8 @@ const ColoursStep = ({ draft, update, step, index }) => {
               <p className="label mb-2 text-[var(--text-3)]">Photos</p>
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {shots.map((s) => (
-                  <button key={s.key} type="button" onClick={() => setShotKey(s.key)} aria-pressed={s.key === shot.key} title={`${s.set.name} · ${angleLabel(s.angle)}`} className={`shrink-0 border-2 ${s.key === shot.key ? "border-[var(--accent)]" : "border-transparent hover:border-[var(--line-2)]"}`}>
-                    <img src={s.src} alt={`${s.set.name}, ${angleLabel(s.angle)}`} className="h-24 w-[4.8rem] object-cover" />
+                  <button key={s.key} type="button" onClick={() => setShotKey(s.key)} aria-pressed={s.key === shot.key} title={`${s.set.name} · ${shotLabel(s.set, s.angle)}`} className={`shrink-0 border-2 ${s.key === shot.key ? "border-[var(--accent)]" : "border-transparent hover:border-[var(--line-2)]"}`}>
+                    <img src={s.src} alt={`${s.set.name}, ${shotLabel(s.set, s.angle)}`} className="h-24 w-[4.8rem] object-cover" />
                   </button>
                 ))}
               </div>
