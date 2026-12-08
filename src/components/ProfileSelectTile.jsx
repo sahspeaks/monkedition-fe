@@ -41,13 +41,13 @@ const ProfileSelectTile = ({
   required,
 }) => {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="block text-xs font-medium text-gray-400 mb-1 ">{title}</p>
+    <label className="block">
+      <span className="label mb-1.5 block text-muted">{title}</span>
       <select
         name={name}
         value={value}
         onChange={handleInputChange}
-        className="w-full px-2 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent"
+        className="min-h-tap w-full border border-line bg-canvas px-3 text-ink focus:border-ink focus:outline-none"
         required={required}
       >
         <option value="">{placeholder}</option>
@@ -57,7 +57,7 @@ const ProfileSelectTile = ({
           </option>
         ))}
       </select>
-    </div>
+    </label>
   );
 };
 

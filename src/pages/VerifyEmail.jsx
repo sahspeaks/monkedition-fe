@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { verifyEmail } from "../api/auth";
 import { useAuth } from "../context/NewAuthContext";
+import BracketButton from "../components/ui/BracketButton";
+import { AuthLayout, FormMessage } from "../components/account/AuthUI";
 
 const VerifyEmail = () => {
   const [searchParams] = useSearchParams();
@@ -23,19 +25,16 @@ const VerifyEmail = () => {
   }, [token]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-canvas py-12 px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 space-y-5 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Confirm your email</h1>
-        <p className="text-sm text-gray-600">
-          {status === "checking" && "Confirming your email..."}
-          {status === "verified" && "Your email is confirmed. Thank you!"}
-          {status === "failed" && "This link is invalid or has expired."}
-        </p>
-        <Link to="/" className="block text-sm text-orange-700 hover:underline">
-          Continue shopping
-        </Link>
-      </div>
-    </div>
+    <AuthLayout title="Confirm email">
+      <FormMessage tone={status === "failed" ? "error" : "ok"}>
+        {status === "checking" && "Confirming your email…"}
+        {status === "verified" && "Your email is confirmed. Thank you!"}
+        {status === "failed" && "This link is invalid or has expired."}
+      </FormMessage>
+      <BracketButton to="/" variant="accent" className="-ml-2">
+        Continue shopping
+      </BracketButton>
+    </AuthLayout>
   );
 };
 

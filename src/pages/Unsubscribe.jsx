@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import BracketButton from "../components/ui/BracketButton";
 import { api } from "../api/client";
 
 const Unsubscribe = () => {
@@ -17,16 +18,21 @@ const Unsubscribe = () => {
   }, [params]);
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center p-6 text-center">
-      <div className="max-w-md space-y-3">
-        <h1 className="text-2xl font-semibold text-gray-900">Email reminders</h1>
-        <p className="text-sm text-gray-600">
-          {status === "working" && "Updating your preferences..."}
-          {status === "done" && "You will not get cart reminders any more. We will still email you about your orders."}
-          {status === "failed" && "This link is not valid. Please contact us and we will sort it out."}
-        </p>
-        <Link to="/" className="inline-block text-sm text-orange-700 hover:underline">Back to the shop</Link>
-      </div>
+    <div className="px-site flex min-h-[60vh] flex-col justify-center py-section">
+      <p className="label text-muted">Email reminders</p>
+      <h1 className="mt-2 font-display text-h1 uppercase">
+        {status === "working" && "Updating…"}
+        {status === "done" && "Unsubscribed"}
+        {status === "failed" && "Link not valid"}
+      </h1>
+      <p className="mt-4 max-w-md text-muted">
+        {status === "working" && "Updating your preferences..."}
+        {status === "done" && "You will not get cart reminders any more. We will still email you about your orders."}
+        {status === "failed" && "This link is not valid. Please contact us and we will sort it out."}
+      </p>
+      <BracketButton to="/" variant="accent" className="-ml-2 mt-6 self-start">
+        Back to the shop
+      </BracketButton>
     </div>
   );
 };

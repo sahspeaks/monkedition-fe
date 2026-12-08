@@ -23,6 +23,8 @@ export const toLegacyListItem = (item, categoriesById) => {
     mrp: rupees(item.listPrice) ?? price,
     discountPercentage: item.discountPercent ?? 0,
     image: item.image,
+    hoverImage: item.hoverImage ?? null,
+    badge: item.badge ?? null,
     color: (item.colours ?? []).map((colour) => colour.code),
     colours: item.colours ?? [],
     size: item.sizes ?? [],

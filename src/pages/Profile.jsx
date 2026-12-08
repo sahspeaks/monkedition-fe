@@ -3,10 +3,10 @@ import { uploadAvatar } from "../api/auth";
 import { toLocalMobile } from "../utils/phone";
 import { useAuth } from "../context/NewAuthContext";
 import Orders from "./Orders";
-import { Title } from "../components/Title";
-import { Pencil, PencilOff, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import BracketButton from "../components/ui/BracketButton";
+import { FormMessage } from "../components/account/AuthUI";
 import ProfileInputTile from "../components/ProfileInputTile";
-import { assets } from "../assets/assets";
 import AddressBook from "../components/AddressBook";
 import AccountSecurity from "../components/AccountSecurity";
 
@@ -18,6 +18,7 @@ const Profile = () => {
   const [success, setSuccess] = useState("");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const avatarInput = useRef(null);
+  const [avatarBroken, setAvatarBroken] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -61,6 +62,7 @@ const Profile = () => {
     try {
       const url = await uploadAvatar(file);
       setFormData((prev) => ({ ...prev, avatar: url }));
+      setAvatarBroken(false);
     } catch (err) {
       setError(err.message || "Could not upload your picture. Please try again.");
     } finally {
@@ -108,110 +110,90 @@ const Profile = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin text-orange-700" />
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted" aria-label="Loading" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="border-l-4 border-red-500 bg-red-50 p-4 rounded">
-          <p className="text-red-700 text-sm">Please Log In to View Profile</p>
+      <div className="px-site pb-section pt-8 sm:pt-12">
+        <h1 className="font-display text-h1 uppercase">Account</h1>
+        <div className="mt-6">
+          <FormMessage tone="ok">Log in to see your account.</FormMessage>
+          <BracketButton to="/login?returnTo=%2Fprofile" variant="accent" className="-ml-2">
+            Log in
+          </BracketButton>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex md:flex-row flex-col gap-5 px-5">
-      <div className="flex-1 bg-white shadow rounded-lg p-6 mb-5 sm:m-0 border border-gray-100">
-        {/* Profile Header */}
-        <div className="flex justify-between items-center text-2xl mb-6">
-          <Title text1="MY" text2="PROFILE" />
+    <div className="px-site pb-section pt-8 sm:pt-12">
+      <p className="label text-muted">Account</p>
+      <h1 className="mt-2 font-display text-h1 uppercase">Hi, {user.firstName || "there"}</h1>
 
-          <button
-            onClick={() => setIsEditing(!isEditing)}
-            className="rounded-full bg-orange-400 p-3 hover:bg-orange-500 transition-colors"
-            disabled={updateLoading}
-          >
-            {updateLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : !isEditing ? (
-              <Pencil className="text-black" size={15} />
-            ) : (
-              <PencilOff className="text-black" size={15} />
-            )}
-          </button>
-        </div>
-
-        {error && (
-          <div className="border-l-4 border-red-500 bg-red-50 p-4 rounded">
-            <p className="text-red-700 text-sm">{error}</p>
-          </div>
-        )}
-
-        {success && (
-          <div className="border-l-4 border-green-200 bg-green-50 p-4 rounded">
-            <p className="text-green-700 text-sm">{success}</p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Avatar Section */}
-          <div className="flex flex-col md:flex-row items-center gap-4 mb-6">
-            <div className="relative">
-              <img
-                src={formData.avatar || assets.DefaultUser}
-                alt="Profile"
-                className="w-24 h-24 rounded-lg object-cover border-2 border-gray-200"
-                onError={(e) => {
-                  e.target.src = assets.DefaultUser;
-                }}
-              />
+      <div className="mt-10 grid gap-14 lg:grid-cols-12 lg:gap-gutter">
+        <div className="space-y-14 lg:col-span-5">
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-2xl uppercase leading-none">Details</h2>
+              <button
+                type="button"
+                onClick={() => setIsEditing(!isEditing)}
+                disabled={updateLoading}
+                className="inline-flex min-h-tap items-center font-mono text-label uppercase text-accent underline hover:text-ink disabled:opacity-50"
+              >
+                {isEditing ? "Cancel" : "Edit"}
+              </button>
             </div>
 
-            <div className="flex flex-col-reverse md:flex-col w-full gap-2">
-              <div className="flex gap-5 justify-center items-center w-full">
-                <ProfileInputTile
-                  isDisable={isEditing}
-                  title="First Name"
-                  name="firstName"
-                  value={formData.firstName}
-                  handleInputChange={handleInputChange}
-                  required
-                />
-                <ProfileInputTile
-                  isDisable={isEditing}
-                  title="Last Name"
-                  name="lastName"
-                  value={formData.lastName}
-                  handleInputChange={handleInputChange}
-                  required
-                />
+            {error && <FormMessage>{error}</FormMessage>}
+            {success && <FormMessage tone="ok">{success}</FormMessage>}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="flex items-start gap-4">
+                {formData.avatar && !avatarBroken ? (
+                  <img
+                    src={formData.avatar}
+                    alt=""
+                    className="h-20 w-20 shrink-0 bg-photo object-cover"
+                    onError={() => setAvatarBroken(true)}
+                  />
+                ) : (
+                  <span aria-hidden="true" className="grid h-20 w-20 shrink-0 place-items-center bg-ink font-display text-3xl uppercase text-paper">
+                    {(formData.firstName?.[0] ?? "") + (formData.lastName?.[0] ?? "") || "?"}
+                  </span>
+                )}
+                <div className="grid flex-1 gap-4 sm:grid-cols-2">
+                  <ProfileInputTile isDisable={isEditing} title="First name" name="firstName" value={formData.firstName} handleInputChange={handleInputChange} required />
+                  <ProfileInputTile isDisable={isEditing} title="Last name" name="lastName" value={formData.lastName} handleInputChange={handleInputChange} required />
+                </div>
               </div>
+
               {isEditing && (
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <button
                     type="button"
                     disabled={uploadingAvatar}
                     onClick={() => avatarInput.current?.click()}
-                    className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
+                    className="inline-flex min-h-tap items-center gap-2 font-mono text-label uppercase underline hover:text-accent disabled:opacity-50"
                   >
                     {uploadingAvatar && <Loader2 className="h-4 w-4 animate-spin" />}
-                    {uploadingAvatar ? "Uploading..." : formData.avatar ? "Change photo" : "Add photo"}
+                    {uploadingAvatar ? "Uploading…" : formData.avatar ? "Change photo" : "Add photo"}
                   </button>
                   {formData.avatar && !uploadingAvatar && (
                     <button
                       type="button"
                       onClick={() => setFormData((prev) => ({ ...prev, avatar: "" }))}
-                      className="text-sm text-red-600 hover:underline"
+                      className="inline-flex min-h-tap items-center font-mono text-label uppercase text-muted underline hover:text-accent"
                     >
-                      Remove
+                      Remove photo
                     </button>
                   )}
-                  <span className="text-xs text-gray-500">JPG, PNG or WebP, up to 5 MB. Saved when you save changes.</span>
+                  <span className="w-full text-xs text-muted">JPG, PNG or WebP, up to 5 MB. Saved when you save changes.</span>
                   <input
                     ref={avatarInput}
                     type="file"
@@ -225,56 +207,36 @@ const Profile = () => {
                   />
                 </div>
               )}
-            </div>
-          </div>
 
-          {/* Read-only Fields */}
-          <ProfileInputTile
-            isDisable={false}
-            title="Email"
-            name="email"
-            value={formData.email}
-            handleInputChange={() => {}}
-            readOnly
-          />
-          <ProfileInputTile
-            isDisable={isEditing}
-            title="Phone Number"
-            name="phone"
-            value={formData.phone}
-            handleInputChange={handleInputChange}
-            placeholder="+91 9999999999"
-          />
+              <ProfileInputTile isDisable={false} title="Email" name="email" value={formData.email} handleInputChange={() => {}} readOnly />
+              <ProfileInputTile
+                isDisable={isEditing}
+                title="Phone"
+                name="phone"
+                value={formData.phone}
+                handleInputChange={handleInputChange}
+                placeholder="10-digit mobile number"
+              />
 
-          {isEditing && (
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                className="px-6 py-2 bg-orange-400 text-black rounded hover:bg-orange-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={updateLoading || uploadingAvatar}
-              >
-                {updateLoading ? (
-                  <span className="flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving...
-                  </span>
-                ) : (
-                  "Save Changes"
-                )}
-              </button>
-            </div>
-          )}
-        </form>
+              {isEditing && (
+                <BracketButton type="submit" variant="solid" full disabled={updateLoading || uploadingAvatar}>
+                  {updateLoading ? "Saving…" : "Save changes"}
+                </BracketButton>
+              )}
+            </form>
+          </section>
 
-        <AddressBook />
-        <AccountSecurity />
-      </div>
+          <AddressBook />
+          <AccountSecurity />
+        </div>
 
-      <div className="flex-1 border border-gray-100 shadow-md rounded-md h-[60vh] overflow-y-scroll">
-        <Orders />
+        <div className="lg:col-span-7">
+          <Orders embedded />
+        </div>
       </div>
     </div>
   );
 };
+
 
 export default Profile;

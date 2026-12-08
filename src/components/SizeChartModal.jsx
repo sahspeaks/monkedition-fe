@@ -272,11 +272,11 @@ export const SizeChartModal = ({ setIsModalOpen, parentCategory }) => {
                     {columns.map((column, index) => (
                       <th 
                         key={column} 
-                        className={`bg-orange-400 text-black font-semibold py-4 px-6 text-center ${
+                        className={`bg-accent text-on-accent font-semibold py-4 px-6 text-center ${
                           index === 0 ? 'rounded-l-xl' : ''
                         } ${
                           index === columns.length - 1 ? 'rounded-r-xl' : ''
-                        } border-r border-orange-100 last:border-r-0`}
+                        } border-r border-line last:border-r-0`}
                       >
                         <div className="flex flex-col items-center gap-1">
                           <span>{formatHeader(column)}</span>

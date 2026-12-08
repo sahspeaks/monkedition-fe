@@ -1,13 +1,24 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { admin, query } from "../api";
-import { LinkButton, Badge, Card, Notice, Page, Pagination, SearchBox, Spinner, Table, useLoad } from "../ui";
+import { LinkButton, Badge, Button, Card, Notice, Page, Pagination, SearchBox, Spinner, Table, useAction, useLoad } from "../ui";
 
 const Products = () => {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const { data, error, loading } = useLoad(() => admin.get(`/products${query({ q, page })}`), [q, page]);
+  const { data, error, loading, reload } = useLoad(() => admin.get(`/products${query({ q, page })}`), [q, page]);
+  const { busy, error: deleteError, run } = useAction();
+
+  const remove = (product) => {
+    if (!window.confirm(`Delete "${product.name}" for good? Its stock, reviews and wishlist entries go too. This can't be undone.`)) return;
+    run(async () => {
+      await admin.delete(`/products/${product.id}`);
+      // The last product on a page: step back so the list isn't empty.
+      if (data?.items?.length === 1 && page > 1) setPage(page - 1);
+      else reload();
+    });
+  };
 
   return (
     <Page
@@ -18,7 +29,7 @@ const Products = () => {
         <div className="mb-4">
           <SearchBox placeholder="Search products" onSearch={(value) => { setQ(value); setPage(1); }} />
         </div>
-        <Notice>{error}</Notice>
+        <Notice>{error || deleteError}</Notice>
         {loading && !data ? (
           <Spinner />
         ) : (
@@ -49,6 +60,23 @@ const Products = () => {
                   label: "In stock",
                   render: (p) => <span className={p.available <= 10 ? "text-orange-700 font-medium" : ""}>{p.available}</span>,
                   className: "text-right",
+                },
+                {
+                  label: "",
+                  className: "text-right",
+                  render: (p) => (
+                    <Button
+                      variant="danger"
+                      disabled={busy}
+                      aria-label={`Delete ${p.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        remove(p);
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  ),
                 },
               ]}
             />

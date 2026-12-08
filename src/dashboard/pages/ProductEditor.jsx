@@ -176,6 +176,14 @@ const ProductEditor = () => {
       reload();
     });
 
+  const remove = () => {
+    if (!window.confirm(`Delete "${form.name || "this product"}" for good? Its stock, reviews and wishlist entries go too. This can't be undone.`)) return;
+    return run(async () => {
+      await admin.delete(`/products/${id}`);
+      navigate("/dashboard/products", { replace: true });
+    });
+  };
+
   if (!isNew && loading && !product) return <Page title="Product"><Spinner /></Page>;
 
   return (
@@ -188,6 +196,11 @@ const ProductEditor = () => {
           {!isNew && (
             <Button variant={live ? "danger" : "secondary"} disabled={busy} onClick={() => setStatus(live ? "ARCHIVED" : "ACTIVE")}>
               {live ? "Remove from shop" : "Put back in shop"}
+            </Button>
+          )}
+          {!isNew && (
+            <Button variant="danger" disabled={busy} onClick={remove}>
+              Delete
             </Button>
           )}
         </>

@@ -92,6 +92,12 @@ export const getFeaturedProducts = async () => {
   return (data.items ?? []).map((item) => toLegacyListItem(item));
 };
 
+/** The newest products, for "Just dropped" on the home page. */
+export const getNewProducts = async (size = 8) => {
+  const data = await api.get(`/api/v2/products?sort=-createdAt&size=${size}`, { auth: false });
+  return (data.items ?? []).map((item) => toLegacyListItem(item));
+};
+
 const SUGGESTIONS = 5;
 
 /** The first few matches, for the search box. */
@@ -107,6 +113,10 @@ export const searchProducts = async (query) => {
 };
 
 /** A product by id or slug, with its recommendations, as a v1 product. */
+/** One product's details only (sizes, colours, stock), e.g. for quick add. */
+export const getProductDetail = async (idOrSlug) =>
+  toLegacyProduct(await api.get(`/api/v2/products/${encodeURIComponent(idOrSlug)}`, { auth: false }));
+
 export const getProduct = async (idOrSlug) => {
   const [detail, recommendations] = await Promise.all([
     api.get(`/api/v2/products/${encodeURIComponent(idOrSlug)}`, { auth: false }),

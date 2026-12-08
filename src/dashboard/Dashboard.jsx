@@ -17,6 +17,8 @@ import {
   RotateCcw,
   ScrollText,
   Settings as SettingsIcon,
+  Shirt,
+  Sparkles,
   ShoppingBag,
   Truck,
   Tag,
@@ -42,9 +44,12 @@ import Settings from "./pages/Settings";
 import Emails from "./pages/Emails";
 import Alerts from "./pages/Alerts";
 import AuditLog from "./pages/AuditLog";
+import Mockups from "./pages/Mockups";
+import "./dashboard.css";
 
 const NAV = [
   { to: "/dashboard", label: "Overview", icon: Home, end: true },
+  { to: "/studio", label: "Studio", icon: Sparkles },
   { to: "/dashboard/orders", label: "Orders", icon: ShoppingBag },
   { to: "/dashboard/returns", label: "Returns", icon: RotateCcw },
   { to: "/dashboard/qikink", label: "Qikink orders", icon: Truck },
@@ -52,6 +57,7 @@ const NAV = [
   { to: "/dashboard/inventory", label: "Inventory", icon: Boxes },
   { to: "/dashboard/categories", label: "Categories", icon: FolderTree },
   { to: "/dashboard/sliders", label: "Home sliders", icon: Images },
+  { to: "/dashboard/mockups", label: "Mockups", icon: Shirt },
   { to: "/dashboard/promotions", label: "Promo codes", icon: Tag },
   { to: "/dashboard/reviews", label: "Reviews", icon: MessageSquare },
   { to: "/dashboard/people", label: "Customers & staff", icon: Users },
@@ -89,7 +95,7 @@ const Dashboard = () => {
   if (!user.roles?.some((role) => STAFF_ROLES.includes(role))) return <NoAccess />;
 
   return (
-    <div className="min-h-screen bg-canvas md:flex">
+    <div className="theme-locked min-h-screen bg-canvas font-inter text-gray-900 md:flex">
       <div className="md:hidden flex items-center justify-between bg-gray-900 text-white px-4 py-3">
         <img src={assets.logoNameLight} alt="Monkedition" className="h-7" />
         <button
@@ -147,6 +153,7 @@ const Dashboard = () => {
           <Route path="inventory" element={<Inventory />} />
           <Route path="categories" element={<Categories />} />
           <Route path="sliders" element={<Sliders />} />
+          <Route path="mockups" element={<Mockups />} />
           <Route path="promotions" element={<Promotions />} />
           <Route path="returns" element={<Returns />} />
           <Route path="reviews" element={<Reviews />} />

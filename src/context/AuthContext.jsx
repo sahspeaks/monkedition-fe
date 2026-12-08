@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || "Login failed");
+        throw new Error(errorData.message || "Couldn't log you in.");
       }
 
       const data = await response.json();
@@ -155,7 +155,7 @@ export function AuthProvider({ children }) {
       if (!response.ok) {
         if (response.status === 401) {
           logout();
-          throw new Error("Session expired. Please login again.");
+          throw new Error("Session expired. Please log in again.");
         }
         const errorData = await response.json();
         throw new Error(errorData.message || "Failed to update user");

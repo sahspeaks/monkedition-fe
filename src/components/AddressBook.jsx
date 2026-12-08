@@ -3,7 +3,6 @@ import { Loader2 } from "lucide-react";
 import { useAuth } from "../context/NewAuthContext";
 import * as auth from "../api/auth";
 import { toLocalMobile } from "../utils/phone";
-import { Title } from "./Title";
 
 const EMPTY = { fullName: "", phone: "", line1: "", line2: "", landmark: "", city: "", state: "", pincode: "" };
 
@@ -89,30 +88,30 @@ const AddressBook = () => {
   };
 
   return (
-    <section className="mt-8">
-      <div className="flex justify-between items-center text-xl mb-4">
-        <Title text1="SAVED" text2="ADDRESSES" />
+    <section>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="font-display text-2xl uppercase leading-none">Addresses</h2>
         {!editing && (
           <button
             type="button"
             onClick={startAdd}
-            className="px-3 py-1 text-sm bg-orange-400 text-black rounded hover:bg-orange-500"
+            className="inline-flex min-h-tap items-center font-mono text-label uppercase underline hover:text-accent disabled:opacity-50 text-accent"
           >
             Add address
           </button>
         )}
       </div>
 
-      {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
-      {loading && <Loader2 className="h-5 w-5 animate-spin text-orange-700" />}
+      {error && <p role="alert" className="mb-3 font-mono text-label uppercase text-accent">{error}</p>}
+      {loading && <Loader2 className="h-5 w-5 animate-spin text-muted" />}
       {!loading && !editing && addresses.length === 0 && (
-        <p className="text-sm text-gray-600">No saved addresses yet.</p>
+        <p className="text-sm text-muted">No saved addresses yet.</p>
       )}
 
       {editing ? (
-        <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={save} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {FIELDS.map(({ name, title, required, type = "text" }) => (
-            <label key={name} className="text-sm text-gray-700">
+            <label key={name} className="block font-mono text-label uppercase text-muted">
               {title}
               <input
                 type={type}
@@ -120,23 +119,23 @@ const AddressBook = () => {
                 required={required}
                 value={form[name]}
                 onChange={(e) => setForm((prev) => ({ ...prev, [name]: e.target.value }))}
-                className="mt-1 w-full border border-gray-300 rounded px-3 py-2"
+                className="mt-1.5 min-h-tap w-full border border-line bg-canvas px-3 font-sans text-base normal-case tracking-normal text-ink focus:border-ink focus:outline-none"
               />
             </label>
           ))}
-          <div className="md:col-span-2 flex justify-end gap-2">
+          <div className="flex justify-end gap-2 sm:col-span-2">
             <button
               type="button"
               disabled={busy}
               onClick={() => setEditing(null)}
-              className="px-4 py-2 text-sm border border-gray-300 rounded"
+              className="inline-flex min-h-tap items-center border border-ink px-5 font-mono text-label uppercase transition-colors hover:bg-ink hover:text-paper disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-sm bg-orange-400 text-black rounded disabled:opacity-50"
+              className="inline-flex min-h-tap items-center border border-ink bg-ink px-5 font-mono text-label uppercase text-paper transition-colors hover:border-accent hover:bg-accent hover:text-on-accent disabled:opacity-50"
             >
               {busy ? "Saving..." : "Save address"}
             </button>
@@ -145,25 +144,25 @@ const AddressBook = () => {
       ) : (
         <ul className="space-y-3">
           {addresses.map((address) => (
-            <li key={address.id} className="border border-gray-200 rounded-lg p-3 text-sm">
+            <li key={address.id} className="border border-line p-4 text-sm">
               <p className="font-medium">
                 {address.fullName}
                 {address.isDefault && (
-                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-orange-100">Default</span>
+                  <span className="ml-2 rounded-full border border-ink px-2 py-0.5 font-mono text-[0.625rem] uppercase">Default</span>
                 )}
               </p>
-              <p className="text-gray-600">
+              <p className="text-muted">
                 {[address.line1, address.line2, address.landmark].filter(Boolean).join(", ")}
               </p>
-              <p className="text-gray-600">
+              <p className="text-muted">
                 {address.city}, {address.state} - {address.pincode}
               </p>
-              <p className="text-gray-600">Phone: {address.phone}</p>
-              <div className="flex gap-4 mt-2 text-orange-700">
-                <button type="button" disabled={busy} onClick={() => startEdit(address)} className="hover:underline">
+              <p className="text-muted">Phone: {address.phone}</p>
+              <div className="mt-2 flex flex-wrap gap-x-5">
+                <button type="button" disabled={busy} onClick={() => startEdit(address)} className="inline-flex min-h-tap items-center font-mono text-label uppercase underline hover:text-accent disabled:opacity-50">
                   Edit
                 </button>
-                <button type="button" disabled={busy} onClick={() => remove(address)} className="hover:underline">
+                <button type="button" disabled={busy} onClick={() => remove(address)} className="inline-flex min-h-tap items-center font-mono text-label uppercase underline hover:text-accent disabled:opacity-50">
                   Delete
                 </button>
                 {!address.isDefault && (
@@ -171,7 +170,7 @@ const AddressBook = () => {
                     type="button"
                     disabled={busy}
                     onClick={() => run(() => auth.makeDefaultAddress(address.id))}
-                    className="hover:underline"
+                    className="inline-flex min-h-tap items-center font-mono text-label uppercase underline hover:text-accent disabled:opacity-50"
                   >
                     Make default
                   </button>

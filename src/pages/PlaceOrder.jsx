@@ -550,7 +550,7 @@
 // export default PlaceOrder;
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toLocalMobile } from "../utils/phone";
 import { useAuth } from "../context/NewAuthContext";
 import { api } from "../api/client";
@@ -569,8 +569,7 @@ import { useCartContext } from "../context/CartContext";
 import { colorMap } from "../context/CollectionsContext";
 
 import { Loader2, MapPin } from "lucide-react";
-import { Title } from "../components/Title";
-import { assets } from "../assets/assets";
+import BracketButton from "../components/ui/BracketButton";
 import ProfileInputTile from "../components/ProfileInputTile";
 import {
   ProfileSelectTile,
@@ -580,7 +579,6 @@ import {
   fetchLocationByPincode,
   validatePincode as servicePincodeValidation,
 } from "../context/LocationService";
-import CartTotal from "../components/CartTotal";
 
 const PlaceOrder = () => {
   const location = useLocation();
@@ -1243,7 +1241,7 @@ const PlaceOrder = () => {
 
     // Additional business logic validations
     if (!cartSummary || !cartSummary.items || cartSummary.items.length === 0) {
-      setError("Your cart is empty. Please add items before placing an order.");
+      setError("Your bag is empty. Add something before placing an order.");
       return;
     }
 
@@ -1298,454 +1296,291 @@ const PlaceOrder = () => {
     calculateShippingCost();
   }, [cartSummary]);
 
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col md:flex-row justify-between gap-4 p-5 md:p-10"
-    >
-      <div className="flex flex-col gap-4 w-full lg:w-1/2">
-        <div className="text-2xl">
-          <Title text1={"Checkout"} text2={"  Details"} />
-        </div>
+  // Styling only below (docs/STOREFRONT_PLAN.md §5 step 6): the same fields,
+  // handlers and totals as before, laid out as numbered steps and a summary.
+  const inr = (n) => `₹${Math.round(Number(n ?? 0)).toLocaleString("en-IN")}`;
+  const orderTotal = cartSummary?.summary.finalTotal + CODFee - (promo?.discount ?? 0);
+  const fieldError = (name) =>
+    validationErrors[name] && (
+      <p role="alert" className="mt-1 font-mono text-[0.6875rem] uppercase text-accent">
+        {validationErrors[name]}
+      </p>
+    );
+  const step = (number, title, children) => (
+    <section className="border-t border-ink pt-5">
+      <h2 className="mb-5 font-display text-2xl uppercase leading-none">
+        <span className="mr-2 text-accent">{String(number).padStart(2, "0")}.</span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+  const row = (label, value, className = "") => (
+    <div className={`flex justify-between gap-4 py-1 ${className}`}>
+      <span>{label}</span>
+      <span className="tabular-nums">{value}</span>
+    </div>
+  );
 
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
-            <strong className="font-bold">Error!</strong>
-            <span className="block sm:inline"> {error}</span>
-          </div>
-        )}
+  const summary = (
+    <div>
+      <ul className="max-h-72 overflow-y-auto">
+        {cartSummary?.items.map((item, index) => (
+          <li key={index} className="flex gap-3 border-b border-line py-3">
+            <div className="relative w-16 shrink-0">
+              <div className="aspect-[4/5] overflow-hidden bg-photo">
+                <img src={item.image} alt="" className="h-full w-full object-cover" />
+              </div>
+              <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 font-mono text-[0.625rem] text-paper">
+                {item.quantity}
+              </span>
+            </div>
+            <div className="min-w-0 flex-1 font-mono text-label uppercase">
+              <p className="line-clamp-2">{item.name}</p>
+              <p className="mt-1 flex items-center gap-2 text-muted">
+                <span className={`inline-block h-3 w-3 border border-[rgb(0_0_0/0.15)] ${colorMap[item.color] ?? ""}`} />
+                Size {item.size}
+              </p>
+            </div>
+            <p className="font-mono text-label tabular-nums">{inr(item.price * item.quantity)}</p>
+          </li>
+        ))}
+      </ul>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5">
-          <Title text1="Contact" text2={" Information"} />
-          {/* Contact form fields */}
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <ProfileInputTile
-                  name="firstName"
-                  value={formData.firstName}
-                  handleInputChange={handleInputChange}
-                  title="First Name"
-                  placeholder="First Name"
-                  required
-                />
-                {validationErrors.firstName && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.firstName}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex-1">
-                <ProfileInputTile
-                  title="Last Name"
-                  name="lastName"
-                  value={formData.lastName}
-                  handleInputChange={handleInputChange}
-                  placeholder="Last Name"
-                  required
-                />
-                {validationErrors.lastName && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.lastName}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <ProfileInputTile
-                  title="Email"
-                  name="email"
-                  value={formData.email}
-                  handleInputChange={handleInputChange}
-                  type="email"
-                  placeholder="Email"
-                  required
-                />
-                {validationErrors.email && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.email}
-                  </p>
-                )}
-              </div>
-              <div className="flex-1">
-                <ProfileInputTile
-                  title={"Phone"}
-                  name="phone"
-                  value={formData.phone}
-                  handleInputChange={handleInputChange}
-                  type="tel"
-                  placeholder="10-digit mobile number"
-                  required
-                />
-                {validationErrors.phone && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.phone}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-5">
-          <Title text1={"Shipping"} text2={" Address"} />
-          {/* Address form fields */}
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <ProfileInputTile
-                  title="Door No"
-                  name="doorNo"
-                  value={formData.doorNo}
-                  handleInputChange={handleInputChange}
-                  placeholder="Door No"
-                  required
-                />
-                {validationErrors.doorNo && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.doorNo}
-                  </p>
-                )}
-              </div>
-              <div className="flex-1">
-                <ProfileInputTile
-                  title={"Address"}
-                  name="address"
-                  value={formData.address}
-                  handleInputChange={handleInputChange}
-                  placeholder="Street Address"
-                  required
-                />
-                {validationErrors.address && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.address}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <ProfileInputTile
-                  title={"City"}
-                  name="city"
-                  value={formData.city}
-                  handleInputChange={handleInputChange}
-                  placeholder="City"
-                  required
-                />
-                {validationErrors.city && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.city}
-                  </p>
-                )}
-              </div>
-              <div className="flex-1">
-                <ProfileSelectTile
-                  title={"State"}
-                  name="state"
-                  value={formData.state}
-                  handleInputChange={handleInputChange}
-                  options={INDIAN_STATES}
-                  placeholder="Select State"
-                  required
-                />
-                {validationErrors.state && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.state}
-                  </p>
-                )}
-              </div>
-            </div>
-            {/* PIN CODE With auto detection */}
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <div className="relative">
-                  <ProfileInputTile
-                    title={"PIN Code"}
-                    name="pincode"
-                    value={formData.pincode}
-                    handleInputChange={handleInputChange}
-                    placeholder="6-digit PIN code"
-                    required
-                  />
-                  {isPincodeLoading && (
-                    <div className="absolute right-3 top-9 flex items-center">
-                      <Loader2 className="w-4 h-4 animate-spin text-orange-700" />
-                    </div>
-                  )}
-                  {locationDetected && !isPincodeLoading && (
-                    <div className="absolute right-3 top-9 flex items-center">
-                      <MapPin className="w-4 h-4 text-green-500" />
-                    </div>
-                  )}
-                </div>
-                {validationErrors.pincode && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.pincode}
-                  </p>
-                )}
-                {locationDetected && !validationErrors.pincode && (
-                  <p className="text-green-600 text-sm mt-1 flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    Location auto-detected
-                  </p>
-                )}
-              </div>
-              <div className="flex-1">
-                <ProfileInputTile
-                  title={"Country"}
-                  name="country"
-                  value={formData.country}
-                  handleInputChange={handleInputChange}
-                  placeholder="Country"
-                  required
-                />
-                {validationErrors.country && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {validationErrors.country}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
+      <div className="mt-4 font-mono text-label uppercase">
+        {totalDiscount > 0 && row("Original price", <s className="text-muted">{inr(originalPrice)}</s>, "text-muted")}
+        {totalDiscount > 0 && row(`Discount (${discountPercentage}%)`, <span className="text-accent">−{inr(totalDiscount)}</span>)}
+        {row("Shipping", shippingCost > 0 ? <span><s className="mr-2 text-muted">{inr(shippingCost)}</s>Free</span> : "Free")}
+        {row("Subtotal", `₹${cartSummary?.summary.totalAmount}`, "border-t border-line pt-2 mt-1")}
+        {paymentMethod === "COD" && row("Cash on delivery fee", `₹${CODFee}`)}
+        {promo && row(`Promo ${promo.code}`, <span className="text-accent">−₹{promo.discount}</span>)}
+        {row("You saved", <span className="text-accent">₹{Math.round(totalDiscount + shippingCost)}</span>, "text-muted")}
+        <div className="mt-2 flex items-baseline justify-between border-t border-ink pt-3 text-base">
+          <span>Total</span>
+          <span className="tabular-nums">₹{orderTotal}</span>
         </div>
       </div>
 
-      <div className="w-full lg:w-2/5">
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="text-xl">
-            <Title text1={"Order"} text2={" Summary"} />
-          </div>
-          <div className="flex flex-col gap-4">
-            <div className="max-h-60 overflow-y-auto">
-              {cartSummary?.items.map((item, index) => (
-                <div key={index} className="flex gap-4 py-4 border-b">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-20 h-20 object-cover rounded"
-                  />
-                  <div className="flex flex-col">
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-sm text-gray-500">Size: {item.size}</p>
-                    <p className="text-sm text-gray-500">
-                      Qty: {item.quantity}
-                    </p>
-                    <p className="text-sm">₹{item.price}</p>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm text-gray-500">Color:</p>
-                      <div
-                        className={`w-5 h-5 rounded-full border border-gray-300 ${
-                          colorMap[item.color]
-                        }`}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+      {checkoutV2 && (
+        <div className="mt-6">
+          <p className="label mb-2 text-muted">Promo code</p>
+          {promo ? (
+            <div className="flex items-center justify-between font-mono text-label uppercase">
+              <span>{promo.code} applied</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPromo(null);
+                  setPromoInput("");
+                }}
+                className="min-h-tap text-muted underline hover:text-accent"
+              >
+                Remove
+              </button>
             </div>
+          ) : (
+            <div className="flex gap-2">
+              <input
+                type="text"
+                aria-label="Promo code"
+                value={promoInput}
+                maxLength={40}
+                onChange={(e) => setPromoInput(e.target.value)}
+                placeholder="Enter code"
+                className="min-h-tap min-w-0 flex-1 border border-line bg-canvas px-3 uppercase text-ink placeholder:normal-case placeholder:text-muted/70 focus:border-ink focus:outline-none"
+              />
+              <BracketButton disabled={applyingPromo || !promoInput.trim()} onClick={applyPromo} className="border border-ink px-4">
+                {applyingPromo ? "Applying…" : "Apply"}
+              </BracketButton>
+            </div>
+          )}
+          {promoError && <p className="mt-1 font-mono text-[0.6875rem] uppercase text-accent">{promoError}</p>}
+        </div>
+      )}
+    </div>
+  );
 
-            <div className="flex flex-col gap-2 mt-4">
-              {totalDiscount > 0 && (
-                <div className="flex justify-between">
-                  <p className="font-medium">Original Price</p>
-                  <p className=" text-gray-800">
-                    {formatCurrency(originalPrice)}
-                  </p>
-                </div>
-              )}
+  const paymentOption = (value, title, note, fee) => (
+    <button
+      type="button"
+      aria-pressed={paymentMethod === value}
+      onClick={() => {
+        setPaymentMethod(value);
+        setCODFee(fee);
+      }}
+      className={`flex min-h-[4.5rem] flex-1 flex-col items-start justify-center border px-4 py-3 text-left transition-colors ${
+        paymentMethod === value ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"
+      }`}
+    >
+      <span className="font-mono text-label uppercase">{title}</span>
+      <span className={`mt-1 text-xs ${paymentMethod === value ? "text-paper/70" : "text-muted"}`}>{note}</span>
+    </button>
+  );
 
-              {totalDiscount > 0 && (
-                <div className="flex justify-between">
-                  <p className="font-medium">
-                    Discount{" "}
-                    <span className="text-green-600 text-xs">
-                      ({discountPercentage}%)
-                    </span>
-                  </p>
-                  <p className="text-red-600">
-                    -{formatCurrency(totalDiscount)}
-                  </p>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <p className="font-medium">Shipping Cost</p>
-                <p className="text-red-600">-{formatCurrency(shippingCost)}</p>
+  return (
+    <form onSubmit={handleSubmit} className="px-site pb-section pt-8 sm:pt-12">
+      <nav aria-label="Breadcrumb" className="label flex gap-2 text-muted">
+        <Link to="/cart" className="hover:text-accent">
+          Bag
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-ink">Checkout</span>
+      </nav>
+      <h1 className="mt-3 font-display text-h1 uppercase">Checkout</h1>
+
+      {/* Phones and tablets: the summary folds away above the steps. */}
+      <details className="group mt-6 border-y border-ink lg:hidden">
+        <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between font-mono text-label uppercase [&::-webkit-details-marker]:hidden">
+          <span>
+            Order summary <span className="group-open:hidden">+</span>
+            <span className="hidden group-open:inline">−</span>
+          </span>
+          <span className="tabular-nums">₹{orderTotal}</span>
+        </summary>
+        <div className="pb-6">{summary}</div>
+      </details>
+
+      <div className="mt-8 grid gap-12 lg:grid-cols-12 lg:gap-gutter">
+        <div className="space-y-12 lg:col-span-7">
+          {error && (
+            <p role="alert" className="border border-accent p-4 text-sm">
+              <span className="font-mono text-label uppercase text-accent">Error: </span>
+              {error}
+            </p>
+          )}
+
+          {step(1, "Contact", (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <ProfileInputTile name="firstName" value={formData.firstName} handleInputChange={handleInputChange} title="First name" placeholder="First name" required />
+                {fieldError("firstName")}
               </div>
-
-              <hr />
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>₹{cartSummary?.summary.totalAmount}</span>
+              <div>
+                <ProfileInputTile title="Last name" name="lastName" value={formData.lastName} handleInputChange={handleInputChange} placeholder="Last name" required />
+                {fieldError("lastName")}
               </div>
-
-              {paymentMethod === "COD" ? (
-                <div className="flex justify-between">
-                  <span>Extra Charges</span>
-                  <span>₹{CODFee}</span>
-                </div>
-              ) : (
-                ""
-              )}
-              <hr />
-              <div className="flex justify-between text-green-600">
-                <span>You Saved : </span>
-                <span>₹{Math.round(totalDiscount + shippingCost)}</span>
+              <div>
+                <ProfileInputTile title="Email" name="email" value={formData.email} handleInputChange={handleInputChange} type="email" placeholder="you@example.com" required />
+                {fieldError("email")}
               </div>
-
-              {promo && (
-                <div className="flex justify-between text-green-700">
-                  <span>Promo {promo.code}</span>
-                  <span>-₹{promo.discount}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between font-semibold mt-2 pt-2 border-t text-xl">
-                <span>Total</span>
-                <span>₹{cartSummary?.summary.finalTotal + CODFee - (promo?.discount ?? 0)}</span>
+              <div>
+                <ProfileInputTile title="Phone" name="phone" value={formData.phone} handleInputChange={handleInputChange} type="tel" placeholder="10-digit mobile number" required />
+                {fieldError("phone")}
               </div>
             </div>
+          ))}
 
-            {checkoutV2 && (
-              <div className="mt-6">
-                <p className="font-medium mb-2">Promo code</p>
-                {promo ? (
-                  <div className="flex justify-between items-center text-sm">
-                    <span>
-                      <strong>{promo.code}</strong> applied
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPromo(null);
-                        setPromoInput("");
-                      }}
-                      className="text-orange-700 hover:underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      aria-label="Promo code"
-                      value={promoInput}
-                      maxLength={40}
-                      onChange={(e) => setPromoInput(e.target.value)}
-                      placeholder="Enter code"
-                      className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm"
-                    />
-                    <button
-                      type="button"
-                      disabled={applyingPromo || !promoInput.trim()}
-                      onClick={applyPromo}
-                      className="px-4 py-2 rounded bg-orange-400 text-black text-sm disabled:opacity-50"
-                    >
-                      {applyingPromo ? "Applying..." : "Apply"}
-                    </button>
-                  </div>
+          {step(2, "Shipping address", (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <ProfileInputTile title="Door no." name="doorNo" value={formData.doorNo} handleInputChange={handleInputChange} placeholder="Flat / house no." required />
+                {fieldError("doorNo")}
+              </div>
+              <div>
+                <ProfileInputTile title="Address" name="address" value={formData.address} handleInputChange={handleInputChange} placeholder="Street address" required />
+                {fieldError("address")}
+              </div>
+              <div>
+                <div className="relative">
+                  <ProfileInputTile title="PIN code" name="pincode" value={formData.pincode} handleInputChange={handleInputChange} placeholder="6-digit PIN code" required />
+                  {isPincodeLoading && <Loader2 className="absolute bottom-3.5 right-3 h-4 w-4 animate-spin text-muted" />}
+                  {locationDetected && !isPincodeLoading && <MapPin className="absolute bottom-3.5 right-3 h-4 w-4 text-accent" />}
+                </div>
+                {fieldError("pincode")}
+                {locationDetected && !validationErrors.pincode && (
+                  <p className="mt-1 font-mono text-[0.6875rem] uppercase text-muted">City and state filled from your PIN</p>
                 )}
-                {promoError && <p className="text-xs text-red-600 mt-1">{promoError}</p>}
               </div>
-            )}
-
-            <div className="mt-6">
-              <p className="font-medium mb-4">Payment Method</p>
-              <div className="flex gap-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPaymentMethod("Prepaid");
-                    setCODFee(0);
-                  }}
-                  className={`border p-4 rounded flex-1 transition-colors ${
-                    paymentMethod === "Prepaid"
-                      ? "border-orange-400 bg-orange-50"
-                      : "border-gray-300 hover:border-gray-400"
-                  }`}
-                >
-                  Online
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPaymentMethod("COD");
-                    setCODFee(50);
-                  }}
-                  className={`border p-4 rounded flex-1 transition-colors ${
-                    paymentMethod === "COD"
-                      ? "border-orange-400 bg-orange-50"
-                      : "border-gray-300 hover:border-gray-400"
-                  }`}
-                >
-                  Cash on Delivery
-                </button>
+              <div>
+                <ProfileInputTile title="City" name="city" value={formData.city} handleInputChange={handleInputChange} placeholder="City" required />
+                {fieldError("city")}
+              </div>
+              <div>
+                <ProfileSelectTile title="State" name="state" value={formData.state} handleInputChange={handleInputChange} options={INDIAN_STATES} placeholder="Select state" required />
+                {fieldError("state")}
+              </div>
+              <div>
+                <ProfileInputTile title="Country" name="country" value={formData.country} handleInputChange={handleInputChange} placeholder="Country" required />
+                {fieldError("country")}
               </div>
             </div>
+          ))}
 
-            <div className="flex justify-center items-center ">
-              <img src={assets.payments_options} alt="" className="h-20 w-40" />
-            </div>
-
-            {otp && paymentMethod === "COD" && (
-              <div className="mt-4 p-4 border border-orange-200 bg-orange-50 rounded-lg space-y-2 text-sm">
-                <p className="font-medium text-gray-900">Verify your email to pay on delivery</p>
-                {!otp.sent ? (
-                  <>
-                    <p className="text-gray-700">We will email a 6-digit code to {user?.email}. You only need to do this once.</p>
-                    <button type="button" disabled={otp.busy} onClick={sendOtp} className="px-4 py-2 rounded bg-orange-400 text-black disabled:opacity-50">
-                      {otp.busy ? "Sending..." : "Send code"}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-gray-700">Enter the code we emailed to {user?.email}. Check your spam folder if you do not see it.</p>
-                    <div className="flex flex-wrap gap-2">
-                      <input
-                        aria-label="Verification code"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={6}
-                        value={otp.code}
-                        onChange={(e) => setOtp({ ...otp, code: e.target.value.replace(/\D/g, "") })}
-                        className="w-32 border border-gray-300 rounded px-3 py-2"
-                      />
-                      <button type="button" disabled={otp.busy || otp.code.length !== 6} onClick={confirmOtp} className="px-4 py-2 rounded bg-orange-400 text-black disabled:opacity-50">
-                        Verify
-                      </button>
-                      <button type="button" disabled={otp.busy} onClick={sendOtp} className="px-4 py-2 rounded border border-gray-300 disabled:opacity-50">
-                        Send again
-                      </button>
-                    </div>
-                  </>
-                )}
-                {otp.error && <p role="alert" className="text-xs text-red-600">{otp.error}</p>}
+          {step(3, "Payment", (
+            <div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                {paymentOption("Prepaid", "Pay online", "UPI, cards and netbanking. Free shipping.", 0)}
+                {paymentOption("COD", "Cash on delivery", "₹50 extra, paid to the courier.", 50)}
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full flex justify-center items-center gap-2 bg-orange-400 text-black py-3 rounded-md font-medium disabled:bg-orange-200 disabled:cursor-not-allowed transition-colors hover:bg-orange-500 disabled:hover:bg-orange-200"
-            >
+              {otp && paymentMethod === "COD" && (
+                <div className="mt-4 space-y-3 border border-ink p-4 text-sm">
+                  <p className="font-mono text-label uppercase">Verify your email to pay on delivery</p>
+                  {!otp.sent ? (
+                    <>
+                      <p className="text-muted">We&apos;ll email a 6-digit code to {user?.email}. You only need to do this once.</p>
+                      <BracketButton variant="dark" disabled={otp.busy} onClick={sendOtp}>
+                        {otp.busy ? "Sending…" : "Send code"}
+                      </BracketButton>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-muted">Enter the code we emailed to {user?.email}. Check your spam folder if you don&apos;t see it.</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          aria-label="Verification code"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          value={otp.code}
+                          onChange={(e) => setOtp({ ...otp, code: e.target.value.replace(/\D/g, "") })}
+                          className="min-h-tap w-36 border border-line bg-canvas px-3 font-mono tracking-[0.3em] text-ink focus:border-ink focus:outline-none"
+                        />
+                        <BracketButton variant="dark" disabled={otp.busy || otp.code.length !== 6} onClick={confirmOtp}>
+                          Verify
+                        </BracketButton>
+                        <BracketButton disabled={otp.busy} onClick={sendOtp}>
+                          Send again
+                        </BracketButton>
+                      </div>
+                    </>
+                  )}
+                  {otp.error && <p role="alert" className="font-mono text-[0.6875rem] uppercase text-accent">{otp.error}</p>}
+                </div>
+              )}
+
+            </div>
+          ))}
+
+          <div>
+            <BracketButton type="submit" variant="solid" size="lg" full disabled={isLoading}>
               {isLoading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Processing...
-                </>
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="h-5 w-5 animate-spin" /> Placing order…
+                </span>
               ) : (
-                "Place Order"
+                `Place order · ₹${orderTotal}`
               )}
-            </button>
+            </BracketButton>
+            <p className="mt-3 font-mono text-[0.6875rem] uppercase text-muted">
+              By placing this order you agree to our{" "}
+              <Link to="/terms" className="underline hover:text-accent">terms</Link> and{" "}
+              <Link to="/return" className="underline hover:text-accent">returns policy</Link>.
+            </p>
           </div>
         </div>
+
+        {/* Desktop: the summary stays in view. */}
+        <aside className="hidden lg:col-span-5 lg:block">
+          <div className="sticky top-24 border border-ink p-6">
+            <h2 className="mb-2 font-display text-2xl uppercase leading-none">Order summary</h2>
+            {summary}
+          </div>
+        </aside>
       </div>
     </form>
   );
 };
+
 
 export default PlaceOrder;

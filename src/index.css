@@ -1,8 +1,141 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Storefront foundation (docs/STOREFRONT_PLAN.md §3–4). */
+@layer base {
+  :root {
+    --gutter: clamp(1rem, 4vw, 2.5rem); /* 16px phones → 40px desktop */
+    --section: clamp(4rem, 10vw, 9rem);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Colours as "R G B" so Tailwind's opacity modifiers work (bg-ink/20).
+     Light: black on white. `.theme-light` keeps a part light in dark mode
+     (e.g. the printable receipt). */
+  :root,
+  .theme-light {
+    color-scheme: light;
+    --c-paper: 244 238 227; /* #F4EEE3 beige page background */
+    --c-canvas: 244 238 227;
+    --c-ink: 10 10 10;
+    --c-accent: 200 180 138; /* #C8B48A sand, for backgrounds; black text on it 9.4:1 */
+    --c-accent-hover: 184 162 115;
+    --c-accent-text: 122 99 56; /* #7A6338 sand-brown: sand as text on beige, 4.9:1 */
+    --c-on-accent: 10 10 10;
+    --c-muted: 107 107 107; /* 4.6:1 on beige */
+    --c-line: 222 213 198; /* warm hairline on beige */
+    --c-photo: 240 240 240;
+    --c-white: 244 238 227;
+    --c-black: 10 10 10;
+    --c-gray-50: 250 250 250;
+    --c-gray-100: 244 244 244;
+    --c-gray-200: 229 229 229;
+    --c-gray-300: 212 212 212;
+    --c-gray-400: 163 163 163;
+    --c-gray-500: 107 107 107;
+    --c-gray-600: 82 82 82;
+    --c-gray-700: 64 64 64;
+    --c-gray-800: 38 38 38;
+    --c-gray-900: 23 23 23;
+    --c-gray-950: 10 10 10;
+  }
+
+  /* Dark: beige on espresso, the dark twin of light mode. Every dark/light
+     pair swaps, so contrast holds on pages that haven't been redesigned yet. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --c-paper: 26 22 18; /* #1A1612 espresso */
+    --c-canvas: 26 22 18;
+    --c-ink: 244 238 227; /* beige text: 15:1 on espresso */
+    --c-accent: 200 180 138; /* sand on espresso: 9.8:1 */
+    --c-accent-hover: 216 199 162;
+    --c-accent-text: 200 180 138;
+    --c-on-accent: 26 22 18; /* espresso text on sand: 9:1 */
+    --c-muted: 170 160 145; /* 6.9:1 on espresso */
+    --c-line: 56 50 43;
+    --c-photo: 38 33 28;
+    --c-white: 26 22 18;
+    --c-black: 244 238 227;
+    --c-gray-50: 32 28 23;
+    --c-gray-100: 40 35 30;
+    --c-gray-200: 52 46 40;
+    --c-gray-300: 72 66 58;
+    --c-gray-400: 120 112 100;
+    --c-gray-500: 170 160 145;
+    --c-gray-600: 186 177 163;
+    --c-gray-700: 212 205 192;
+    --c-gray-800: 229 223 211;
+    --c-gray-900: 238 232 221;
+    --c-gray-950: 244 238 227;
+  }
+
+
+  /* The dashboard and Studio keep their own look in either theme. */
+  .theme-locked {
+    color-scheme: light;
+    --c-accent: 254 79 2;
+    --c-accent-hover: 224 68 0;
+    --c-accent-text: 254 79 2;
+    --c-on-accent: 10 10 10;
+    --c-paper: 252 250 247;
+    --c-canvas: 248 244 238;
+    --c-ink: 22 20 18;
+    --c-muted: 107 100 92;
+    --c-line: 221 213 202;
+    --c-photo: 231 230 227;
+    --c-white: 255 255 255;
+    --c-black: 42 36 32;
+    --c-gray-50: 251 249 245;
+    --c-gray-100: 241 236 228;
+    --c-gray-200: 228 222 212;
+    --c-gray-300: 207 199 187;
+    --c-gray-400: 168 159 147;
+    --c-gray-500: 99 91 82;
+    --c-gray-600: 99 91 82;
+    --c-gray-700: 67 61 54;
+    --c-gray-800: 42 36 32;
+    --c-gray-900: 42 36 32;
+    --c-gray-950: 28 24 21;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    overflow-x: clip; /* no sideways page scroll; marquees clip in their own box */
+  }
+  /* 16px+ on phones so iOS doesn't zoom into a field on focus */
+  input, select, textarea {
+    font-size: max(16px, 1em);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-accent-text));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Small monospace caps: every menu, link, label and price. */
+  .label {
+    @apply font-mono text-label uppercase;
+  }
+  .px-site {
+    @apply mx-auto w-full max-w-site px-gutter;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Toast progress bars are left alone: the toast library closes a toast when
+     its bar's animation ends, so shortening it would close toasts at once. */
+  *:not(.Toastify__progress-bar), *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 a.active hr {
   display: block;
@@ -12,15 +145,6 @@ a.active hr {
   display: block;
 }
 
-* {
-  font-family: Inter, sans-serif;
-}
-.outfit-regular {
-  font-family: "Inter", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-}
 
 ::-webkit-scrollbar {
   display: none;
@@ -44,5 +168,101 @@ a.active hr {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+/* Theme switch: the new page grows as a circle (src/hooks/useShopTheme.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Wordmark hover (src/components/Navbar/navParts.jsx): letters near the
+   pointer roll to an orange copy. --roll (0–1) is set per letter; --dir is 1
+   when the mouse came in from below (roll up), -1 from above (roll down). */
+.wordmark-roll {
+  transform: translateY(calc(var(--roll, 0) * var(--dir, 1) * -100%));
+  transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.wordmark-copy {
+  top: calc(var(--dir, 1) * 100%);
+}
+.group:focus-visible .wordmark-roll {
+  transform: translateY(calc(var(--dir, 1) * -100%));
+}
+
+/* Home hero: time until the next slide (HomeHero.jsx). */
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Areas with the opposite background to the page (the footer is black in
+   light mode, white in dark): accent text needs the opposite shade. */
+.inverse-surface {
+  --c-accent-text: 200 180 138;
+}
+:root[data-theme="dark"] .inverse-surface {
+  --c-accent-text: 122 99 56;
+}
+
+/* Toasts (src/components/ui/ShopToaster.jsx): square, mono caps, the page's
+   colours, and a stripe on the left that says what kind of message it is. */
+.shop-toasts {
+  --toastify-toast-width: 22rem;
+  --toast-stripe: rgb(var(--c-ink));
+  padding: 0 var(--gutter);
+}
+.shop-toasts .Toastify__toast {
+  min-height: 0;
+  margin-bottom: 0.5rem;
+  padding: 0.875rem 0.75rem 0.875rem 1rem;
+  border: 1px solid rgb(var(--c-ink));
+  border-left: 4px solid var(--toast-stripe);
+  border-radius: 0;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35);
+  background: rgb(var(--c-paper));
+  color: rgb(var(--c-ink));
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  align-items: center;
+  gap: 0.25rem;
+}
+.shop-toasts .Toastify__toast-icon {
+  width: auto;
+  margin-inline-end: 0.75rem;
+  color: var(--toast-stripe);
+}
+.shop-toasts .Toastify__toast--success { --toast-stripe: rgb(var(--c-accent)); }
+.shop-toasts .Toastify__toast--error { --toast-stripe: #e5383b; }
+.shop-toasts .Toastify__toast--warning { --toast-stripe: rgb(var(--c-ink)); }
+.shop-toasts .Toastify__toast--info,
+.shop-toasts .Toastify__toast--default { --toast-stripe: rgb(var(--c-muted)); }
+.shop-toasts .Toastify__progress-bar {
+  height: 2px;
+  background: var(--toast-stripe);
+}
+.shop-toasts .Toastify__progress-bar--bg {
+  height: 2px;
+  background: rgb(var(--c-line));
+  opacity: 1;
+}
+/* Phones and tablets: above the bottom navigation bar. */
+@media (max-width: 1023px) {
+  .shop-toasts.Toastify__toast-container--bottom-center {
+    bottom: calc(3.5rem + var(--safe-bottom) + 0.75rem);
+    left: 50%;
+    width: min(100%, var(--toastify-toast-width));
+    transform: translateX(-50%);
+    padding: 0 0.75rem;
   }
 }

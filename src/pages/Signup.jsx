@@ -299,8 +299,9 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/NewAuthContext";
 import { GoogleLogin } from "@react-oauth/google";
-import { Title } from "../components/Title";
-import { Eye, EyeOff, Loader2, User, Mail, Phone, Lock, AlertCircle, CheckCircle, Shield } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import BracketButton from "../components/ui/BracketButton";
+import { AuthLayout, Field, FormMessage, OrDivider, RevealButton } from "../components/account/AuthUI";
 
 export default function Signup() {
   const [formData, setFormData] = useState({
@@ -465,12 +466,6 @@ export default function Signup() {
     }
   };
 
-  const getPasswordStrengthColor = () => {
-    const { score } = passwordStrength;
-    if (score < 2) return "bg-red-500";
-    if (score < 4) return "bg-yellow-500";
-    return "bg-green-500";
-  };
 
   const getPasswordStrengthText = () => {
     const { score } = passwordStrength;
@@ -481,345 +476,86 @@ export default function Signup() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center space-y-4">
-          <Loader2 className="h-12 w-12 animate-spin text-orange-700" />
-          <p className="text-gray-600 text-sm">Loading...</p>
-        </div>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted" aria-label="Loading" />
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center  px-4 py-8 sm:py-12">
-      <div className="w-full max-w-sm sm:max-w-lg space-y-6 sm:space-y-8">
-        {/* Card Container */}
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-grey/10 p-6 sm:p-8">
-          {/* Header */}
-          <div className="text-center mb-6 sm:mb-8">
-            <div className="mb-2 text-2xl">
-              <Title text1="SIGN" text2=" UP" />
-            </div>
-            <p className="text-gray-600 text-sm">Create your account to get started</p>
-          </div>
+  const strength = [
+    ["length", "10+ characters"],
+    ["uppercase", "Uppercase letter"],
+    ["number", "Number"],
+    ["special", "Special character"],
+  ];
 
-          {/* Error Messages */}
-          {errors.form && (
-            <div className="mb-4 sm:mb-6 flex items-start space-x-3 p-4 bg-red-50 border border-red-200 rounded-xl">
-              <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
-              <p className="text-red-700 text-sm leading-relaxed">{errors.form}</p>
+  return (
+    <AuthLayout title="Sign up" tab="signup" intro="Create an account to track orders and save favourites.">
+      {errors.form && <FormMessage>{errors.form}</FormMessage>}
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="firstName" name="firstName" label="First name" autoComplete="given-name" value={formData.firstName} onChange={handleChange} disabled={isSubmitting} error={errors.firstName} />
+          <Field id="lastName" name="lastName" label="Last name" autoComplete="family-name" value={formData.lastName} onChange={handleChange} disabled={isSubmitting} error={errors.lastName} />
+        </div>
+        <Field id="email" name="email" type="email" label="Email" autoComplete="email" value={formData.email} onChange={handleChange} disabled={isSubmitting} placeholder="you@example.com" error={errors.email} />
+        <div>
+          <Field
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            label="Password"
+            autoComplete="new-password"
+            value={formData.password}
+            onChange={handleChange}
+            disabled={isSubmitting}
+            error={errors.password}
+            trailing={<RevealButton shown={showPassword} onClick={() => setShowPassword(!showPassword)} disabled={isSubmitting} Eye={Eye} EyeOff={EyeOff} />}
+          />
+          {formData.password && (
+            <div className="mt-3">
+              <div className="flex items-center gap-3">
+                <div className="h-1 flex-1 bg-line">
+                  <div
+                    className={`h-full transition-all duration-300 ${passwordStrength.score < 4 ? "bg-ink" : "bg-accent"}`}
+                    style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
+                  />
+                </div>
+                <span className="font-mono text-label uppercase">{getPasswordStrengthText()}</span>
+              </div>
+              <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-[0.6875rem] uppercase">
+                {strength.map(([key, text]) => (
+                  <li key={key} className={passwordStrength.checks[key] ? "text-ink" : "text-muted"}>
+                    <span aria-hidden="true">{passwordStrength.checks[key] ? "✓ " : "○ "}</span>
+                    {text}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
-
-          {/* Signup Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Name Fields */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
-                  First Name
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    id="firstName"
-                    name="firstName"
-                    type="text"
-                    value={formData.firstName}
-                    onChange={handleChange}
-                    disabled={isSubmitting}
-                    className={`block w-full pl-10 pr-3 py-3 border rounded-xl text-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 transition-colors duration-200 ${
-                      errors.firstName 
-                        ? "border-red-300 bg-red-50" 
-                        : "border-gray-300 bg-white hover:border-gray-400"
-                    } disabled:bg-gray-50 disabled:cursor-not-allowed`}
-                    placeholder="First name"
-                  />
-                </div>
-                {errors.firstName && (
-                  <p className="text-xs text-red-600 flex items-center space-x-1">
-                    <AlertCircle className="h-3 w-3" />
-                    <span>{errors.firstName}</span>
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
-                  Last Name
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    id="lastName"
-                    name="lastName"
-                    type="text"
-                    value={formData.lastName}
-                    onChange={handleChange}
-                    disabled={isSubmitting}
-                    className={`block w-full pl-10 pr-3 py-3 border rounded-xl text-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 transition-colors duration-200 ${
-                      errors.lastName 
-                        ? "border-red-300 bg-red-50" 
-                        : "border-gray-300 bg-white hover:border-gray-400"
-                    } disabled:bg-gray-50 disabled:cursor-not-allowed`}
-                    placeholder="Last name"
-                  />
-                </div>
-                {errors.lastName && (
-                  <p className="text-xs text-red-600 flex items-center space-x-1">
-                    <AlertCircle className="h-3 w-3" />
-                    <span>{errors.lastName}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Email Field */}
-            <div className="space-y-2">
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email Address
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                  className={`block w-full pl-10 pr-3 py-3 border rounded-xl text-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 transition-colors duration-200 ${
-                    errors.email 
-                      ? "border-red-300 bg-red-50" 
-                      : "border-gray-300 bg-white hover:border-gray-400"
-                  } disabled:bg-gray-50 disabled:cursor-not-allowed`}
-                  placeholder="Enter your email"
-                />
-              </div>
-              {errors.email && (
-                <p className="text-xs text-red-600 flex items-center space-x-1">
-                  <AlertCircle className="h-3 w-3" />
-                  <span>{errors.email}</span>
-                </p>
-              )}
-            </div>
-
-            {/* Password Field */}
-            <div className="space-y-2">
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  value={formData.password}
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                  className={`block w-full pl-10 pr-10 py-3 border rounded-xl text-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 transition-colors duration-200 ${
-                    errors.password 
-                      ? "border-red-300 bg-red-50" 
-                      : "border-gray-300 bg-white hover:border-gray-400"
-                  } disabled:bg-gray-50 disabled:cursor-not-allowed`}
-                  placeholder="Create a strong password"
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                  onClick={() => setShowPassword(!showPassword)}
-                  disabled={isSubmitting}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
-                  ) : (
-                    <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
-                  )}
-                </button>
-              </div>
-              
-              {/* Password Strength Indicator */}
-              {formData.password && (
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-300 ${getPasswordStrengthColor()}`}
-                        style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
-                      />
-                    </div>
-                    <span className={`text-xs font-medium ${
-                      passwordStrength.score < 2 ? 'text-red-600' : 
-                      passwordStrength.score < 4 ? 'text-yellow-600' : 
-                      'text-green-600'
-                    }`}>
-                      {getPasswordStrengthText()}
-                    </span>
-                  </div>
-                  
-                  {/* Password Requirements */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
-                    <div className={`flex items-center space-x-1 ${
-                      passwordStrength.checks.length ? 'text-green-600' : 'text-gray-500'
-                    }`}>
-                      {passwordStrength.checks.length ? (
-                        <CheckCircle className="h-3 w-3" />
-                      ) : (
-                        <div className="h-3 w-3 border border-gray-300 rounded-full" />
-                      )}
-                      <span>10+ characters</span>
-                    </div>
-                    <div className={`flex items-center space-x-1 ${
-                      passwordStrength.checks.uppercase ? 'text-green-600' : 'text-gray-500'
-                    }`}>
-                      {passwordStrength.checks.uppercase ? (
-                        <CheckCircle className="h-3 w-3" />
-                      ) : (
-                        <div className="h-3 w-3 border border-gray-300 rounded-full" />
-                      )}
-                      <span>Uppercase letter</span>
-                    </div>
-                    <div className={`flex items-center space-x-1 ${
-                      passwordStrength.checks.number ? 'text-green-600' : 'text-gray-500'
-                    }`}>
-                      {passwordStrength.checks.number ? (
-                        <CheckCircle className="h-3 w-3" />
-                      ) : (
-                        <div className="h-3 w-3 border border-gray-300 rounded-full" />
-                      )}
-                      <span>Number</span>
-                    </div>
-                    <div className={`flex items-center space-x-1 ${
-                      passwordStrength.checks.special ? 'text-green-600' : 'text-gray-500'
-                    }`}>
-                      {passwordStrength.checks.special ? (
-                        <CheckCircle className="h-3 w-3" />
-                      ) : (
-                        <div className="h-3 w-3 border border-gray-300 rounded-full" />
-                      )}
-                      <span>Special character</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {errors.password && (
-                <p className="text-xs text-red-600 flex items-center space-x-1">
-                  <AlertCircle className="h-3 w-3" />
-                  <span>{errors.password}</span>
-                </p>
-              )}
-            </div>
-
-            {/* Phone Field */}
-            <div className="space-y-2">
-              <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
-                Phone Number
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Phone className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                  className={`block w-full pl-10 pr-3 py-3 border rounded-xl text-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-orange-400 focus:border-orange-400 transition-colors duration-200 ${
-                    errors.phone 
-                      ? "border-red-300 bg-red-50" 
-                      : "border-gray-300 bg-white hover:border-gray-400"
-                  } disabled:bg-gray-50 disabled:cursor-not-allowed`}
-                  placeholder="Enter your phone number"
-                />
-              </div>
-              {errors.phone && (
-                <p className="text-xs text-red-600 flex items-center space-x-1">
-                  <AlertCircle className="h-3 w-3" />
-                  <span>{errors.phone}</span>
-                </p>
-              )}
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl text-sm font-semibold text-black bg-orange-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                  Creating Account...
-                </>
-              ) : (
-                <>
-                
-                  Create Account
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with</span>
-            </div>
-          </div>
-
-          {/* Google Sign-Up Button */}
-          <div className="flex justify-center">
-            <GoogleLogin
-              onSuccess={handleGoogleCredential}
-              onError={() => setErrors({ form: "Google signup failed. Please try again." })}
-              text="signup_with"
-              shape="pill"
-              width="320"
-            />
-          </div>
-
-          {/* Sign In Link */}
-          <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
-              Already have an account?{" "}
-              <Link
-                to="/login"
-                className="font-semibold text-orange-700 hover:text-orange-800 transition-colors duration-200"
-                tabIndex={isSubmitting ? -1 : 0}
-              >
-                Sign in
-              </Link>
-            </p>
-          </div>
         </div>
+        <Field id="phone" name="phone" type="tel" label="Phone" autoComplete="tel" value={formData.phone} onChange={handleChange} disabled={isSubmitting} placeholder="10-digit mobile number" error={errors.phone} />
+        <BracketButton type="submit" variant="solid" size="lg" full disabled={isSubmitting}>
+          {isSubmitting ? "Creating account…" : "Create account"}
+        </BracketButton>
+      </form>
 
-        {/* Additional Info */}
-        <div className="text-center space-y-2">
-          <p className="text-xs text-gray-500">
-            By creating an account, you agree to our Terms of Service and Privacy Policy
-          </p>
-          <div className="flex items-center justify-center space-x-1 text-xs text-gray-500">
-            <Shield className="h-3 w-3" />
-            <span>Your information is secure and encrypted</span>
-          </div>
-        </div>
+      <OrDivider />
+      <div className={`flex justify-center ${isSubmitting ? "pointer-events-none opacity-50" : ""}`}>
+        <GoogleLogin
+          onSuccess={handleGoogleCredential}
+          onError={() => setErrors({ form: "Google signup failed. Please try again." })}
+          text="signup_with"
+          shape="rectangular"
+          width="300"
+        />
       </div>
-    </div>
+
+      <p className="mt-6 text-center text-xs text-muted">
+        By creating an account you agree to our{" "}
+        <Link to="/terms" className="underline hover:text-accent">terms</Link> and{" "}
+        <Link to="/privacy" className="underline hover:text-accent">privacy policy</Link>.
+      </p>
+    </AuthLayout>
   );
 }

@@ -105,15 +105,15 @@ const OrderReturns = ({ order }) => {
 
   return (
     <div>
-      <h4 className="font-medium text-gray-700 mb-3">Returns</h4>
+      <h3 className="label mb-2 text-muted">Returns</h3>
       <div className="space-y-3">
         {returns.map((item) => (
-          <div key={item.id} className="bg-white p-3 rounded-lg text-sm">
+          <div key={item.id} className="border border-line p-3 text-sm">
             <p className="font-medium">{STATUS_TEXT[item.status] ?? item.status}</p>
-            <p className="text-gray-600">
+            <p className="text-muted">
               {item.items.map((line) => `${line.name} × ${line.quantity}`).join(", ")} · {money(item.refund.amount)}
             </p>
-            {item.rejectReason && <p className="text-gray-600">Reason: {item.rejectReason}</p>}
+            {item.rejectReason && <p className="text-muted">Reason: {item.rejectReason}</p>}
           </div>
         ))}
 
@@ -121,17 +121,17 @@ const OrderReturns = ({ order }) => {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 hover:bg-gray-100"
+            className="inline-flex min-h-tap items-center border border-ink px-5 font-mono text-label uppercase transition-colors hover:bg-ink hover:text-paper disabled:opacity-50"
           >
             Report a defect
           </button>
         )}
 
         {open && (
-          <form onSubmit={submit} className="bg-white p-3 rounded-lg space-y-3 text-sm">
-            <p className="text-xs text-gray-600">
+          <form onSubmit={submit} className="space-y-4 border border-ink p-4 text-sm">
+            <p className="text-xs text-muted">
               We accept returns for manufacturing defects within 7 days of delivery, not for size issues. See our{" "}
-              <Link to="/return" className="text-orange-700 hover:underline">return policy</Link>.
+              <Link to="/return" className="underline hover:text-accent">return policy</Link>.
             </p>
             {returnable.map((item) => (
               <label key={item.sku} className="flex items-center justify-between gap-3">
@@ -140,7 +140,7 @@ const OrderReturns = ({ order }) => {
                   aria-label={`Quantity of ${item.productName} to return`}
                   value={quantities[item.sku] ?? 0}
                   onChange={(e) => setQuantities({ ...quantities, [item.sku]: Number(e.target.value) })}
-                  className="border border-gray-300 rounded px-2 py-1"
+                  className="min-h-tap border border-line bg-canvas px-2 text-ink focus:border-ink focus:outline-none"
                 >
                   {Array.from({ length: item.left + 1 }, (_, n) => (
                     <option key={n} value={n}>{n}</option>
@@ -157,7 +157,7 @@ const OrderReturns = ({ order }) => {
                 rows={3}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="mt-1 w-full border border-gray-300 rounded px-3 py-2"
+                className="mt-1.5 min-h-tap w-full border border-line bg-canvas px-3 text-ink focus:border-ink focus:outline-none"
               />
             </label>
             {isCod && (
@@ -170,7 +170,7 @@ const OrderReturns = ({ order }) => {
                   value={payout}
                   onChange={(e) => setPayout(e.target.value)}
                   placeholder="UPI ID, or bank account number and IFSC"
-                  className="mt-1 w-full border border-gray-300 rounded px-3 py-2"
+                  className="mt-1.5 min-h-tap w-full border border-line bg-canvas px-3 text-ink focus:border-ink focus:outline-none"
                 />
               </label>
             )}
@@ -179,12 +179,12 @@ const OrderReturns = ({ order }) => {
               <div className="flex flex-wrap gap-2">
                 {photos.map((url, index) => (
                   <span key={url} className="relative">
-                    <img src={url} alt={`Defect ${index + 1}`} className="h-16 w-16 object-cover rounded border border-gray-200" />
+                    <img src={url} alt={`Defect ${index + 1}`} className="h-16 w-16 bg-photo object-cover" />
                     <button
                       type="button"
                       aria-label={`Remove photo ${index + 1}`}
                       onClick={() => setPhotos(photos.filter((photo) => photo !== url))}
-                      className="absolute -top-2 -right-2 bg-white border border-gray-300 rounded-full p-0.5"
+                      className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border border-ink bg-canvas"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -196,7 +196,7 @@ const OrderReturns = ({ order }) => {
                     aria-label="Add photos"
                     disabled={uploading}
                     onClick={() => fileRef.current?.click()}
-                    className="h-16 w-16 rounded border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-500 disabled:opacity-50"
+                    className="flex h-16 w-16 items-center justify-center border border-dashed border-ink hover:text-accent disabled:opacity-50"
                   >
                     {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                   </button>
@@ -214,12 +214,12 @@ const OrderReturns = ({ order }) => {
                 }}
               />
             </div>
-            {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+            {error && <p role="alert" className="font-mono text-label uppercase text-accent">{error}</p>}
             <div className="flex gap-2">
-              <button type="submit" disabled={busy || uploading} className="px-4 py-2 rounded-lg font-medium bg-orange-400 text-black disabled:opacity-50">
+              <button type="submit" disabled={busy || uploading} className="inline-flex min-h-tap items-center border border-ink bg-ink px-5 font-mono text-label uppercase text-paper transition-colors hover:border-accent hover:bg-accent hover:text-on-accent disabled:opacity-50">
                 {busy ? "Sending..." : "Send request"}
               </button>
-              <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-lg border border-gray-300">
+              <button type="button" onClick={() => setOpen(false)} className="inline-flex min-h-tap items-center border border-ink px-5 font-mono text-label uppercase transition-colors hover:bg-ink hover:text-paper disabled:opacity-50">
                 Cancel
               </button>
             </div>

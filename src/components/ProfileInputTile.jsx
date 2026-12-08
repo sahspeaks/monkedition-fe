@@ -11,8 +11,8 @@ function ProfileInputTile({
   type = "text",
 }) {
   return (
-    <div className="flex-1 flex-col justify-center ">
-      <p className="block text-xs font-medium text-gray-400 mb-1 ">{title}</p>
+    <label className="block flex-1">
+      <span className="label mb-1.5 block text-muted">{title}</span>
       <input
         type={type}
         name={name}
@@ -21,9 +21,9 @@ function ProfileInputTile({
         disabled={!isDisable}
         onChange={handleInputChange}
         required={required}
-        className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+        className="min-h-tap w-full border border-line bg-canvas px-3 text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none disabled:text-muted"
       />
-    </div>
+    </label>
   );
 }
 

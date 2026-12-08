@@ -5,19 +5,22 @@ import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { getProductSuggestions } from "../../api/catalog";
+import { useCollections } from "../../context/CollectionsContext";
+import { fandomPath } from "../../lib/shopLinks";
 
 const MIN_LENGTH = 2;
-// The box's distance from the top (top-20) plus its height and a small gap.
-const PHONE_LIST_OFFSET = 152;
+// The search row (h-16) plus the list's padding.
+const PHONE_LIST_OFFSET = 96;
 
 /**
- * A frosted glass bar floating over the page, like Spotlight. It sits near the
- * top of the screen, where a phone's keyboard cannot cover it.
+ * A full-width panel that drops from the top of the screen, where a phone's
+ * keyboard cannot cover it.
  * @param {{ onPhone?: boolean, triggerClassName?: (active: boolean) => string, onOpenChange?: (open: boolean) => void }} props
- *   onPhone: the button is the bottom navigation's.
- *   onOpenChange: tells the bottom navigation to step aside while searching.
+ *   onPhone: the button is the phone header's.
+ *   label: text for the button in place of the magnifier icon.
+ *   onOpenChange: called when the panel opens or closes.
  */
-function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
+function SiteSearch({ onPhone = false, triggerClassName, onOpenChange, label }) {
   const listId = useId();
   const navigate = useNavigate();
   const location = useLocation();
@@ -31,6 +34,10 @@ function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
   const input = useRef(null);
   const triggerButton = useRef(null);
   const query = text.trim();
+  const { CollectionsData } = useCollections();
+  const pills = Object.entries(CollectionsData ?? {}).flatMap(([gender, items]) =>
+    items.map((item) => ({ label: item.name, to: fandomPath(gender, item) })),
+  );
 
   const [showList, setShowList] = useState(false);
   const onResults = location.pathname === "/search";
@@ -91,7 +98,7 @@ function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
   useEffect(() => {
     if (!open) return undefined;
     const onClickAway = (e) => {
-      // The bottom bar's button closes it by itself.
+      // The search button closes it by itself.
       if (!box.current?.contains(e.target) && !triggerButton.current?.contains(e.target)) {
         setShowList(false);
         close();
@@ -170,7 +177,7 @@ function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
       onClick={() => (open ? close() : setOpen(true))}
       className={triggerClassName ? triggerClassName(open || onResults) : "flex items-center"}
     >
-      <Search className={onPhone ? "w-6 h-6" : "w-5 h-5 text-gray-700"} aria-hidden="true" />
+      {label ?? <Search className={onPhone ? "w-6 h-6" : "w-5 h-5 text-gray-700"} aria-hidden="true" />}
     </button>
   );
 
@@ -183,101 +190,127 @@ function SiteSearch({ onPhone = false, triggerClassName, onOpenChange }) {
       ? { maxHeight: `${Math.max(120, visibleHeight - PHONE_LIST_OFFSET)}px` }
       : undefined;
 
-  const rowClass = (highlighted) =>
-    `w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left transition-colors ${
-      highlighted ? "bg-white/20" : "hover:bg-white/10"
-    }`;
-
+  // A full-width panel from the top: one big field, then instant results
+  // (rows on phones, tiles from tablet up). Empty, it suggests collections.
   const panel = (
-    <div
-      ref={box}
-      className={`fixed z-[60] inset-x-4 top-20 sm:top-[12vh] sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[640px] overflow-hidden border border-gray-700/10 bg-gray-800/40 text-white shadow-2xl backdrop-blur-lg ${
-        listVisible ? "rounded-[28px]" : "rounded-full"
-      }`}
-    >
-      <form onSubmit={submit} role="search" className="flex items-center gap-3 px-5 py-4">
-        <Search className="w-6 h-6 shrink-0 text-white" aria-hidden="true" />
-        <input
-          ref={input}
-          type="search"
-          value={text}
-          maxLength={100}
-          name="site-search"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          enterKeyHint="search"
-          role="combobox"
-          aria-label="Search products"
-          aria-expanded={listVisible}
-          aria-controls={listId}
-          aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          placeholder="Search products"
-          onChange={(e) => {
-            setText(e.target.value);
-            setShowList(true);
-          }}
-          onFocus={() => setShowList(true)}
-          onKeyDown={onKeyDown}
-          className="flex-1 min-w-0 bg-transparent text-xl font-normal text-white caret-orange-300 placeholder:text-white/90 outline-none [&::-webkit-search-cancel-button]:hidden"
-        />
-        <button
-          type="button"
-          aria-label="Close search"
-          onClick={() => {
-            setText("");
-            setShowList(false);
-            close();
-          }}
-        >
-          <X className="w-5 h-5 text-white" aria-hidden="true" />
-        </button>
-      </form>
+    <>
+      <div aria-hidden="true" className="fixed inset-0 z-[59] bg-[rgb(0_0_0/0.5)]" />
+      <div ref={box} className="fixed inset-x-0 top-0 z-[60] border-b border-ink bg-canvas text-ink">
+        <form onSubmit={submit} role="search" className="px-site flex h-16 items-center gap-3 sm:h-20">
+          <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+          <input
+            ref={input}
+            type="search"
+            value={text}
+            maxLength={100}
+            name="site-search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            enterKeyHint="search"
+            role="combobox"
+            aria-label="Search products"
+            aria-expanded={listVisible}
+            aria-controls={listId}
+            aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+            placeholder="Search products"
+            onChange={(e) => {
+              setText(e.target.value);
+              setShowList(true);
+            }}
+            onFocus={() => setShowList(true)}
+            onKeyDown={onKeyDown}
+            className="min-w-0 flex-1 bg-transparent font-display text-[1.75rem] uppercase leading-none text-ink caret-accent placeholder:text-line focus:outline-none sm:text-[2.5rem] [&::-webkit-search-cancel-button]:hidden"
+          />
+          <button
+            type="button"
+            aria-label="Close search"
+            onClick={() => {
+              setText("");
+              setShowList(false);
+              close();
+            }}
+            className="-mr-3 grid h-tap w-tap place-items-center hover:text-accent"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </form>
 
-      {listVisible && (
-        <div
-          id={listId}
-          role="listbox"
-          aria-label="Suggestions"
-          style={listStyle}
-          className="border-t border-white/15 p-2 max-h-[60vh] overflow-y-auto overscroll-contain font-normal"
-        >
-          {suggestions.map((item, index) => (
-            <button
-              key={item._id}
-              id={`${listId}-${index}`}
-              type="button"
-              role="option"
-              aria-selected={index === active}
-              onClick={() => openProduct(item)}
-              className={rowClass(index === active)}
-            >
-              <img src={item.image} alt="" className="w-11 h-11 rounded-xl object-cover bg-white/10 shrink-0" />
-              <span className="flex-1 min-w-0 text-base truncate">{item.name}</span>
-              <span className="text-sm text-white whitespace-nowrap">₹{item.price}</span>
-            </button>
-          ))}
-          {status === "loading" && suggestions.length === 0 && (
-            <p className="px-3 py-3 text-sm text-white">Searching...</p>
-          )}
-          {status === "done" && suggestions.length === 0 && (
-            <p className="px-3 py-3 text-sm text-white">No products found for “{query}”.</p>
-          )}
-          {status === "failed" && (
-            <p className="px-3 py-3 text-sm text-white">Search is not available right now. Press Enter to try again.</p>
-          )}
-          {suggestions.length > 0 && (
-            <button type="button" onClick={seeAll} className={`${rowClass(false)} text-sm font-semibold text-white`}>
-              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-              See all results for “{query}”
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+        {!listVisible && suggestions.length === 0 && pills.length > 0 && (
+          <div className="px-site pb-5">
+            <p className="label mb-2 text-muted">Collections</p>
+            <div className="flex flex-wrap gap-2">
+              {pills.map((pill) => (
+                <button
+                  key={pill.to}
+                  type="button"
+                  onClick={() => {
+                    close();
+                    navigate(pill.to);
+                  }}
+                  className="inline-flex min-h-tap items-center rounded-full border border-line px-4 font-mono text-label uppercase hover:border-ink hover:text-accent"
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {listVisible && (
+          <div
+            id={listId}
+            role="listbox"
+            aria-label="Suggestions"
+            style={listStyle}
+            className="px-site max-h-[70vh] overflow-y-auto overscroll-contain border-t border-line pb-5 pt-4"
+          >
+            <div className="grid gap-1 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+              {suggestions.map((item, index) => (
+                <button
+                  key={item._id}
+                  id={`${listId}-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={index === active}
+                  onClick={() => openProduct(item)}
+                  className={`group flex items-center gap-3 p-1 text-left transition-colors sm:flex-col sm:items-stretch sm:gap-2 ${
+                    index === active ? "bg-ink/5 outline outline-1 outline-ink" : "hover:bg-ink/5"
+                  }`}
+                >
+                  <span className="block w-14 shrink-0 sm:w-full">
+                    <span className="block aspect-[4/5] overflow-hidden bg-photo">
+                      <img src={item.image} alt="" className="h-full w-full object-cover" />
+                    </span>
+                  </span>
+                  <span className="flex min-w-0 flex-1 items-baseline justify-between gap-2 font-mono text-label uppercase">
+                    <span className="truncate group-hover:text-accent">{item.name}</span>
+                    <span className="shrink-0 tabular-nums text-muted">₹{item.price}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {status === "loading" && suggestions.length === 0 && (
+              <p className="py-2 font-mono text-label uppercase text-muted">Searching…</p>
+            )}
+            {status === "done" && suggestions.length === 0 && (
+              <p className="py-2 font-mono text-label uppercase text-muted">No products found for “{query}”</p>
+            )}
+            {status === "failed" && (
+              <p className="py-2 font-mono text-label uppercase text-accent">Search isn&apos;t available right now. Press Enter to try again.</p>
+            )}
+            {suggestions.length > 0 && (
+              <button type="button" onClick={seeAll} className="mt-4 inline-flex min-h-tap items-center font-mono text-label uppercase hover:text-accent">
+                [ See all results for “{query}” ]
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </>
   );
 
-  // The bottom navigation blurs its background, which would trap a fixed panel
+  // A parent with a backdrop blur or transform would trap a fixed panel
   // inside it, so the panel renders at the top of the page instead.
   return (
     <>
