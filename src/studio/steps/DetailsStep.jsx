@@ -220,7 +220,7 @@ const DetailsStep = ({ draft, update, step, index }) => {
               );
             })}
           </div>
-          <p className="text-[11px] text-[var(--text-3)]">Each colour × size gets a Qikink SKU in the next step; sizes without one won&apos;t be sold.</p>
+          <p className="text-[11px] text-[var(--text-3)]">Each colour × size needs a Qikink SKU in the next step.</p>
         </Section>
       </div>
     </div>

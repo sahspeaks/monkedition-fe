@@ -1,5 +1,6 @@
 // Qikink SKUs for step 7: one per colour × size (the shop's variant key is
-// "<colour code>-<size>", e.g. "Bk-M"). A cell left empty is not sold. Rules
+// "<colour code>-<size>", e.g. "Bk-M"). Every cell needs one: a colour or size
+// that can't be made is removed in its own step (Colours, Details). Rules
 // follow the backend's product body (1–64 characters); within one product
 // every variant needs its own SKU. Different products may share a SKU.
 import { colourOf } from "./palette";
@@ -76,6 +77,7 @@ export const skusMissing = (draft) => {
   const { cells, filled, problems } = skuReport(draft);
   if (!cells.length) return "Choose colours and sizes first";
   if (problems.length) return `${problems.length} SKU${problems.length > 1 ? "s" : ""} to fix`;
-  if (!filled) return "Add the Qikink SKU for at least one variant";
+  const empty = cells.length - filled;
+  if (empty) return `${empty} SKU${empty > 1 ? "s" : ""} still to add: every colour and size needs one`;
   return null;
 };

@@ -92,7 +92,17 @@ const SkusStep = ({ draft, update, step, index }) => {
   };
   const onPaste = (e, row, col) => {
     const text = e.clipboardData.getData("text");
-    if (!/[\t\n]/.test(text)) return;
+    const single = text.trim();
+    // one value (copied text often carries a stray tab or newline around it):
+    // it goes in this cell, never the next one
+    if (!/[\t\n]/.test(single)) {
+      if (single === text) return;
+      e.preventDefault();
+      const colour = colours[row];
+      const size = sizes[col];
+      if (colour && size) setCells({ [variantKey(colour.code, size)]: single });
+      return;
+    }
     e.preventDefault();
     const rows = text.replace(/\r/g, "").replace(/\n+$/, "").split("\n").map((r) => r.split("\t"));
     const entries = {};
@@ -147,7 +157,7 @@ const SkusStep = ({ draft, update, step, index }) => {
       <dl className="grid grid-cols-3 border-y border-[var(--line)] py-4 text-center">
         {[
           ["Sold", report.filled, "text-[var(--text)]"],
-          ["Not sold", report.cells.length - report.filled, "text-[var(--text-3)]"],
+          ["Missing", report.cells.length - report.filled, report.cells.length - report.filled ? "text-[var(--accent)]" : "text-[var(--text-3)]"],
           ["To fix", report.problems.length, report.problems.length ? "text-[var(--error)]" : "text-[var(--text-3)]"],
         ].map(([label, n, tone]) => (
           <div key={label}>
@@ -169,7 +179,7 @@ const SkusStep = ({ draft, update, step, index }) => {
           Step {pad(index + 1)} — {step.label}
         </p>
         <h1 className="text-4xl font-semibold leading-[1] tracking-[-0.035em] md:text-5xl">{step.title}</h1>
-        <p className="mt-3 max-w-xl text-[var(--text-2)]">Each colour and size needs the SKU of that blank in your Qikink account. Empty cells won&apos;t be sold.</p>
+        <p className="mt-3 max-w-xl text-[var(--text-2)]">Every colour and size needs the SKU of that blank in your Qikink account. To leave one out, remove the colour (step 3) or the size (step 6).</p>
       </div>
       {!report.cells.length ? (
         <div className="flex h-48 items-center justify-center border border-dashed border-[var(--line-2)] text-sm text-[var(--text-2)]">Choose colours (step 3) and sizes (step 6) first.</div>
@@ -205,7 +215,7 @@ const SkusStep = ({ draft, update, step, index }) => {
                         <input
                           ref={(el) => (cellRefs.current[key] = el)}
                           value={value}
-                          placeholder="Not sold"
+                          placeholder="Required"
                           spellCheck={false}
                           onFocus={() => setFocus(key)}
                           onChange={(e) => setCells({ [key]: e.target.value })}
@@ -251,7 +261,7 @@ const SkusStep = ({ draft, update, step, index }) => {
       <dl className="space-y-3 text-sm">
         <div>
           <dt className="label text-[var(--text-3)]">Qikink SKU</dt>
-          <dd className="mt-1 break-all font-mono">{fValue.trim() || <span className="text-[var(--text-3)]">Not sold</span>}</dd>
+          <dd className="mt-1 break-all font-mono">{fValue.trim() || <span className="text-[var(--accent)]">Missing</span>}</dd>
         </div>
         <div>
           <dt className="label text-[var(--text-3)]">Shop variant</dt>
