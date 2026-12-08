@@ -1,15 +1,16 @@
-// Step 8: the summary, then publish through the product editor's endpoints.
+// Step 8: the summary and each variant's starting stock (10 unless changed),
+// then publish through the product editor's endpoints.
 // Live in the shop, or hidden (archived) to switch on later. Publishing again
 // updates the same product. Spec: docs/STUDIO_PLAN.md §5.10.
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, ArrowRight, Check, EyeOff, Loader2, Plus, Rocket, ShoppingBag, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Boxes, Check, EyeOff, Loader2, Plus, Rocket, ShoppingBag, XCircle } from "lucide-react";
 import { errorText } from "../../dashboard/api";
 import { useStudio } from "../context";
 import { newDraft } from "../draftStore";
 import { colourOf } from "../palette";
-import { buildProduct, publishDraft, publishWarnings } from "../publish";
+import { DEFAULT_STOCK, MAX_STOCK, buildProduct, publishDraft, publishWarnings, stockOf } from "../publish";
 import { STEPS } from "../steps";
 import ShopCard from "../ui/ShopCard";
 import { Button } from "../ui/Shell";
@@ -56,7 +57,9 @@ const PublishStep = ({ draft, update, step, index }) => {
   const navigate = useNavigate();
   const body = useMemo(() => buildProduct(draft), [draft]);
   const warnings = useMemo(() => publishWarnings(draft, body), [draft, body]);
-  const [stage, setStage] = useState(null); // null | "save" | "status" | "done"
+  const [stage, setStage] = useState(null); // null | "save" | "stock" | "status" | "done"
+  const [stockResult, setStockResult] = useState(null); // { created, kept } from the last publish
+  const [allStock, setAllStock] = useState(String(DEFAULT_STOCK));
   const [mode, setMode] = useState(null); // "live" | "hidden"
   const [error, setError] = useState(null); // { message, fields: [{ path, message }] }
   const published = draft.published;
@@ -67,6 +70,7 @@ const PublishStep = ({ draft, update, step, index }) => {
     setError(null);
     try {
       const result = await publishDraft(draft, { hidden }, setStage);
+      setStockResult(result.stock);
       update((d) => ({ ...d, published: { productId: result.id, slug: result.slug, hidden, at: Date.now() } }));
       setStage("done");
     } catch (err) {
@@ -79,6 +83,103 @@ const PublishStep = ({ draft, update, step, index }) => {
     setDrafts((all) => [d, ...all]);
     navigate(`/studio/d/${d.id}/${STEPS[0].key}`);
   };
+  // ---- starting stock: one number per variant that has a SKU ----
+  const sold = useMemo(() => new Set(body.skus.map((s) => s.colorSize)), [body.skus]);
+  const toStock = (value) => (value === "" ? null : Math.max(0, Math.min(MAX_STOCK, Math.floor(Number(value)) || 0)));
+  const setStock = (key, value) => update((d) => ({ ...d, stock: { ...d.stock, [key]: toStock(value) } }));
+  const setEveryStock = () => {
+    const n = toStock(allStock);
+    if (n == null) return;
+    update((d) => ({ ...d, stock: Object.fromEntries([...sold].map((key) => [key, n])) }));
+  };
+  const totalUnits = [...sold].reduce((sum, key) => sum + stockOf(draft, key), 0);
+  const stockCard = (
+    <section className="mt-8 border border-[var(--line)]">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] p-5">
+        <div>
+          <p className="label flex items-center gap-2 text-[var(--text-3)]">
+            <Boxes className="h-4 w-4" /> Starting stock
+          </p>
+          <p className="mt-2 max-w-lg text-xs text-[var(--text-3)]">
+            {published
+              ? "Only variants new to the shop get these numbers. Variants that already have stock keep it: change those in Dashboard › Inventory."
+              : `Units on sale for each colour and size. Empty means ${DEFAULT_STOCK}. You can change it later in Dashboard › Inventory.`}
+          </p>
+        </div>
+        <div className="flex items-end gap-2">
+          <label className="text-xs text-[var(--text-3)]">
+            <span className="label mb-1 block">Set all to</span>
+            <input
+              type="number"
+              min="0"
+              max={MAX_STOCK}
+              value={allStock}
+              onChange={(e) => setAllStock(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && setEveryStock()}
+              className="inline-edit h-9 w-24 border border-[var(--line-2)] bg-transparent px-2.5 font-mono text-sm text-[var(--text)] focus:border-[var(--text)]"
+            />
+          </label>
+          <Button onClick={setEveryStock} disabled={allStock === ""}>
+            Apply
+          </Button>
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[var(--line)]">
+              <th scope="col" className="label px-5 py-3 text-left !text-[10px] text-[var(--text-3)]">
+                Colour
+              </th>
+              {body.size.map((size) => (
+                <th key={size} scope="col" className="px-2 py-3 text-left font-mono text-xs text-[var(--text-3)]">
+                  {size}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {body.color.map((code) => {
+              const colour = colourOf(code);
+              return (
+                <tr key={code} className="border-b border-[var(--line)] last:border-0">
+                  <th scope="row" className="whitespace-nowrap px-5 py-2 text-left font-normal">
+                    <span className="flex items-center gap-2">
+                      <span className="h-3.5 w-3.5 rounded-full" style={{ background: colour?.hex, boxShadow: "inset 0 0 0 1px rgba(127,127,127,0.35)" }} />
+                      {colour?.name ?? code}
+                    </span>
+                  </th>
+                  {body.size.map((size) => {
+                    const key = `${code}-${size}`;
+                    if (!sold.has(key)) return <td key={size} className="px-2 py-2 font-mono text-xs text-[var(--text-3)]">—</td>;
+                    const raw = draft.stock?.[key];
+                    return (
+                      <td key={size} className="px-2 py-2">
+                        <input
+                          type="number"
+                          min="0"
+                          max={MAX_STOCK}
+                          value={raw == null ? "" : raw}
+                          placeholder={String(DEFAULT_STOCK)}
+                          onChange={(e) => setStock(key, e.target.value)}
+                          aria-label={`Starting stock for ${colour?.name ?? code}, ${size}`}
+                          className="inline-edit h-8 w-20 border border-[var(--line)] bg-transparent px-2 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-3)] hover:border-[var(--line-2)] focus:border-[var(--text)]"
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="border-t border-[var(--line)] px-5 py-3 font-mono text-xs text-[var(--text-2)]">
+        {totalUnits} units across {sold.size} SKU{sold.size === 1 ? "" : "s"}
+      </p>
+    </section>
+  );
+
   const fixStep = error && (error.fields.map((f) => FIELD_STEP[String(f.path).split(".")[0]]).find(Boolean) ?? null);
 
   // ---------- left: readiness ----------
@@ -150,6 +251,8 @@ const PublishStep = ({ draft, update, step, index }) => {
         ))}
       </div>
 
+      {stockCard}
+
       {error && (
         <div className="mt-6 border border-[var(--error)] p-4 text-sm" role="alert">
           <p className="flex items-center gap-2 font-medium text-[var(--error)]">
@@ -177,9 +280,10 @@ const PublishStep = ({ draft, update, step, index }) => {
           <ol className="w-full max-w-sm space-y-3 border border-[var(--line-2)] p-5" aria-live="polite">
             {[
               ["save", published ? "Update the product" : "Create the product"],
+              ["stock", "Set the stock"],
               ["status", mode === "hidden" ? "Keep it hidden" : "Put it in the shop"],
             ].map(([key, label], i) => {
-              const order = ["save", "status", "done"];
+              const order = ["save", "stock", "status", "done"];
               const now = order.indexOf(stage);
               return (
                 <li key={key} className="flex items-center gap-3 text-sm">
@@ -214,6 +318,13 @@ const PublishStep = ({ draft, update, step, index }) => {
       <p className="mt-2 text-[var(--text-2)]">
         {body.color.length} colour{body.color.length === 1 ? "" : "s"} · {photoCount} photos · {body.skus.length} SKUs
       </p>
+      {stockResult && (
+        <p className="mt-1 text-sm text-[var(--text-3)]">
+          {stockResult.created.length > 0 && `Stock set for ${stockResult.created.length} SKU${stockResult.created.length === 1 ? "" : "s"} (${stockResult.created.reduce((n, key) => n + stockOf(draft, key), 0)} units)`}
+          {stockResult.created.length > 0 && stockResult.kept.length > 0 && " · "}
+          {stockResult.kept.length > 0 && `${stockResult.kept.length} kept their stock`}
+        </p>
+      )}
       <div className="mt-8 flex flex-wrap justify-center gap-2">
         {mode !== "hidden" && published?.productId && (
           <a href={`/product/${published.productId}`} target="_blank" rel="noreferrer" className="label inline-flex h-10 items-center gap-2 border border-[var(--line-2)] px-4 hover:bg-[var(--panel-2)]">
@@ -225,6 +336,9 @@ const PublishStep = ({ draft, update, step, index }) => {
             Open in Products
           </Link>
         )}
+        <Link to="/dashboard/inventory" className="label inline-flex h-10 items-center gap-2 border border-[var(--line-2)] px-4 hover:bg-[var(--panel-2)]">
+          <Boxes className="h-4 w-4" /> Open Inventory
+        </Link>
         <Button variant="solid" onClick={startNew}>
           <Plus className="h-4 w-4" /> New product
         </Button>

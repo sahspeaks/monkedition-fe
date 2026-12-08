@@ -72,17 +72,31 @@ export const publishWarnings = (draft, body) => {
   return warnings;
 };
 
+export const DEFAULT_STOCK = 10;
+export const MAX_STOCK = 100000;
+/** A variant's starting stock: what staff typed, else DEFAULT_STOCK. */
+export const stockOf = (draft, key) => {
+  const n = draft.stock?.[key];
+  return Number.isInteger(n) && n >= 0 ? Math.min(n, MAX_STOCK) : DEFAULT_STOCK;
+};
+
 /**
- * Creates (or, if this draft was published before, updates) the product,
- * then sets it live or hidden. `onStage` reports progress: "save" → "status".
- * @returns {Promise<{ id: string, slug: string | null, hidden: boolean }>}
+ * Creates (or, if this draft was published before, updates) the product, sets
+ * each variant's starting stock, then sets it live or hidden. `onStage`
+ * reports progress: "save" → "stock" → "status". Stock is only set for
+ * variants without an inventory row yet, so publishing again never resets it.
+ * @returns {Promise<{ id: string, slug: string | null, hidden: boolean, stock: { created: string[], kept: string[] } }>}
  */
 export const publishDraft = async (draft, { hidden }, onStage = () => {}) => {
   const body = buildProduct(draft);
   onStage("save");
   const existing = draft.published?.productId;
   const saved = existing ? await admin.put(`/products/${existing}`, body) : await admin.post("/products", body);
+  onStage("stock");
+  const stock = await admin.post(`/products/${saved.id}/stock`, {
+    items: body.skus.map(({ colorSize }) => ({ variantId: colorSize, quantity: stockOf(draft, colorSize) })),
+  });
   onStage("status");
   await admin.patch(`/products/${saved.id}/status`, { status: hidden ? "ARCHIVED" : "ACTIVE" });
-  return { id: saved.id, slug: saved.slug ?? null, hidden };
+  return { id: saved.id, slug: saved.slug ?? null, hidden, stock };
 };

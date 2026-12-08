@@ -28,6 +28,8 @@ export const normalise = (d) => ({
   details: d.details && "discount" in d.details && typeof d.details.seeded === "boolean" ? { ...EMPTY_DETAILS(), ...d.details } : EMPTY_DETAILS(),
   skus: d.skus && typeof d.skus === "object" ? d.skus : {},
   skuPattern: typeof d.skuPattern === "string" ? d.skuPattern : "",
+  // starting stock per variant ("Bk-M" → 10), set in step 8; missing means DEFAULT_STOCK
+  stock: d.stock && typeof d.stock === "object" ? d.stock : {},
   // the prototype stored `published: true`; only a real product id counts
   published: d.published?.productId ? d.published : null,
   createdAt: d.createdAt ?? Date.now(),
