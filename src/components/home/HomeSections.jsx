@@ -1,7 +1,7 @@
 // The sections under the home hero (docs/STOREFRONT_PLAN.md §5 step 2).
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getFeaturedProducts, getNewProducts } from "../../api/catalog";
+import { getNewProducts } from "../../api/catalog";
 import { useCollections } from "../../context/CollectionsContext";
 import useLikes from "../../hooks/useLikes";
 import useRecentlyViewed from "../../hooks/useRecentlyViewed";
@@ -40,6 +40,7 @@ function Card({ item, eager }) {
       mrp={item.mrp}
       price={item.price}
       colors={item.color}
+      colours={item.colours}
       eager={eager}
       like={isLiked(item._id)}
       onLikeClick={() => toggleLike(item._id)}
@@ -109,22 +110,6 @@ export function JustDropped() {
   );
 }
 
-/** 02. Hand-picked products (the featured list), in a row that swipes. */
-export function StaffPicks() {
-  const items = useProducts(getFeaturedProducts);
-  if (items?.length === 0) return null;
-  return (
-    <section className="mt-section">
-      <div className="px-site">
-        <SectionLabel index={2}>Staff picks</SectionLabel>
-      </div>
-      <div className="mt-6 sm:mt-8">
-        <ProductRow items={items} />
-      </div>
-    </section>
-  );
-}
-
 /** Men and Women, as two big photo tiles. */
 export function GenderTiles() {
   const { CollectionsData } = useCollections();
@@ -173,7 +158,7 @@ export function PromiseBand() {
   );
 }
 
-/** 03. What this visitor opened lately; hidden until they have opened something. */
+/** 02. What this visitor opened lately; hidden until they have opened something. */
 export function RecentlyViewed({ index = 3, excludeId }) {
   const items = useRecentlyViewed(excludeId);
   if (!items.length) return null;
