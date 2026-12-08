@@ -103,6 +103,7 @@ export default function UiPreview() {
                     mrp={item.badge === "sale" ? Math.round(item.price * 1.25) : item.mrp}
                     price={item.price}
                     colors={item.color}
+                    colours={item.colours}
                     like={liked.has(item._id)}
                     onLikeClick={() =>
                       setLiked((s) => {

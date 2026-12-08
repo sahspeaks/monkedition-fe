@@ -83,7 +83,7 @@ function Footer() {
         </nav>
       </div>
 
-      <div className="border-t border-paper/15 pb-[var(--safe-bottom)]">
+      <div className="border-t border-paper/15 pb-[calc(3.5rem+var(--safe-bottom))] lg:pb-[var(--safe-bottom)]">
         <div className="px-site flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 font-mono text-label uppercase text-paper/60">
           <p>© {new Date().getFullYear()} Monkedition</p>
           <div className="flex items-center gap-x-5">

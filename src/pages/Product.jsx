@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import { rememberViewed } from "../hooks/useRecentlyViewed";
 import { useCollections } from "../context/CollectionsContext";
 import { getProduct } from "../api/catalog";
@@ -50,6 +50,9 @@ function ProductSkeleton() {
 function Product() {
   const navigate = useNavigate();
   const { productId } = useParams();
+  // A product card can send the colour picked there (?colour=Bk).
+  const [searchParams] = useSearchParams();
+  const wantedColour = searchParams.get("colour");
   const { calculateReview, CollectionsData, fetchCollections } = useCollections();
   const { addToCart } = useCartContext();
   const { isLiked, toggleLike } = useLikes();
@@ -172,8 +175,9 @@ function Product() {
         if (stale) return;
         setProduct(data);
         rememberViewed(data);
-        // Open on a colour that can be bought, when there is one.
+        // Open on the colour picked on the card, else one that can be bought.
         const firstColor =
+          (wantedColour && data.color?.includes(wantedColour) ? wantedColour : null) ??
           data.color?.find((code) => data.variants?.some((v) => v.colour?.code === code && v.available)) ??
           data.color?.[0];
         showColor(data, firstColor);
@@ -224,7 +228,6 @@ function Product() {
 
   return (
     <div className="pb-section">
-      <ToastContainer />
 
       <nav aria-label="Breadcrumb" className="px-site label flex flex-wrap gap-2 pt-4 text-muted sm:pt-6">
         <Link to="/" className="hover:text-accent">

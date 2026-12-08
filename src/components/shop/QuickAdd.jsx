@@ -58,7 +58,7 @@ export default function QuickAdd({ id, name, colour }) {
         type="button"
         onClick={show}
         aria-label={`Quick add ${name}`}
-        className="absolute bottom-2 right-2 bg-always-white px-3 py-2 font-mono text-label uppercase text-always-black opacity-0 transition-opacity duration-300 hover:bg-accent focus-visible:opacity-100 group-hover:opacity-100"
+        className="absolute bottom-2 left-2 bg-always-white px-3 py-2 font-mono text-label uppercase text-always-black opacity-0 transition-opacity duration-300 hover:bg-accent focus-visible:opacity-100 group-hover:opacity-100"
       >
         [ + ]
       </button>

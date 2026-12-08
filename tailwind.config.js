@@ -34,7 +34,7 @@ export default {
         'out-expo': 'cubic-bezier(.19, 1, .22, 1)',
         jitter: 'cubic-bezier(.5, 0, 0, 1)',
       },
-      // Three colours only: black, white and acid lime (docs/STOREFRONT_PLAN.md §2).
+      // Three colours only: black, white and sand (docs/STOREFRONT_PLAN.md §2).
       // Black, white and the greys between them are CSS variables (src/index.css),
       // so dark mode swaps them in one place. The dashboard and Studio pin the
       // old warm values with the `theme-locked` class.
@@ -47,14 +47,17 @@ export default {
         photo: 'rgb(var(--c-photo) / <alpha-value>)', // behind product photos while they load
         white: 'rgb(var(--c-white) / <alpha-value>)',
         black: 'rgb(var(--c-black) / <alpha-value>)',
-        // Acid lime. Backgrounds use the bright lime; text, borders and icons use
-        // --c-accent-text, a darker lime on white in light mode (src/index.css).
+        // Sand (values in src/index.css).
+        // Text, borders and icons use --c-accent-text, which can differ from
+        // the fill when a colour is too light or dark to read as text.
         accent: { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', hover: 'rgb(var(--c-accent-hover) / <alpha-value>)' },
-        // The bright lime as text, for words over photos (the hero headline).
+        // The fill colour as text, for words over photos (the hero headline).
         'accent-bright': 'rgb(var(--c-accent) / <alpha-value>)',
         // Fixed, for text over photos: the same in both themes.
         always: { white: '#FFFFFF', black: '#0A0A0A' },
-        'on-accent': 'rgb(var(--c-on-accent) / <alpha-value>)', // text on lime: black
+        // A saved favourite's heart: red in both themes.
+        heart: '#E5383B',
+        'on-accent': 'rgb(var(--c-on-accent) / <alpha-value>)', // text on sand: black
         gray: {
           50: 'rgb(var(--c-gray-50) / <alpha-value>)',
           100: 'rgb(var(--c-gray-100) / <alpha-value>)',
@@ -104,6 +107,8 @@ export default {
       keyframes: {
         'marquee-rtl': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },
         'marquee-ltr': { from: { transform: 'translateX(-50%)' }, to: { transform: 'translateX(0)' } },
+        'wall-up': { from: { transform: 'translateY(0)' }, to: { transform: 'translateY(-50%)' } },
+        'wall-down': { from: { transform: 'translateY(-50%)' }, to: { transform: 'translateY(0)' } },
         sparkle: {
           '0%, 100%': { transform: 'scale(1)', opacity: '1' },
           '25%': { transform: 'scale(1.3)', opacity: '0.6' },
@@ -114,6 +119,8 @@ export default {
       animation: {
         'marquee-rtl': 'marquee-rtl var(--marquee-duration, 30s) linear infinite',
         'marquee-ltr': 'marquee-ltr var(--marquee-duration, 30s) linear infinite',
+        'wall-up': 'wall-up var(--wall-duration, 60s) linear infinite',
+        'wall-down': 'wall-down var(--wall-duration, 60s) linear infinite',
         sparkle: 'sparkle 0.8s ease-in-out',
       },
     },

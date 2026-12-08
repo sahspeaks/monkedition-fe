@@ -16,17 +16,17 @@
   :root,
   .theme-light {
     color-scheme: light;
-    --c-paper: 255 255 255;
-    --c-canvas: 255 255 255;
+    --c-paper: 244 238 227; /* #F4EEE3 beige page background */
+    --c-canvas: 244 238 227;
     --c-ink: 10 10 10;
-    --c-accent: 198 241 53; /* #C6F135 acid lime, for backgrounds; black text on it 16:1 */
-    --c-accent-hover: 178 222 30;
-    --c-accent-text: 90 122 0; /* #5A7A00: lime as text on white, 5:1 */
+    --c-accent: 200 180 138; /* #C8B48A sand, for backgrounds; black text on it 9.4:1 */
+    --c-accent-hover: 184 162 115;
+    --c-accent-text: 122 99 56; /* #7A6338 sand-brown: sand as text on beige, 4.9:1 */
     --c-on-accent: 10 10 10;
-    --c-muted: 107 107 107; /* 5.3:1 on white */
-    --c-line: 222 222 222;
+    --c-muted: 107 107 107; /* 4.6:1 on beige */
+    --c-line: 222 213 198; /* warm hairline on beige */
     --c-photo: 240 240 240;
-    --c-white: 255 255 255;
+    --c-white: 244 238 227;
     --c-black: 10 10 10;
     --c-gray-50: 250 250 250;
     --c-gray-100: 244 244 244;
@@ -41,34 +41,35 @@
     --c-gray-950: 10 10 10;
   }
 
-  /* Dark: white on black. Every black/white pair swaps, so contrast holds on
-     pages that haven't been redesigned yet. */
+  /* Dark: beige on espresso, the dark twin of light mode. Every dark/light
+     pair swaps, so contrast holds on pages that haven't been redesigned yet. */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --c-paper: 10 10 10;
-    --c-canvas: 10 10 10;
-    --c-ink: 250 250 250;
-    --c-accent: 198 241 53; /* bright lime reads on black: 15:1 */
-    --c-accent-hover: 214 248 98;
-    --c-accent-text: 198 241 53;
-    --c-on-accent: 10 10 10;
-    --c-muted: 163 163 163; /* 8:1 on black */
-    --c-line: 46 46 46;
-    --c-photo: 28 28 28;
-    --c-white: 10 10 10;
-    --c-black: 250 250 250;
-    --c-gray-50: 18 18 18;
-    --c-gray-100: 26 26 26;
-    --c-gray-200: 38 38 38;
-    --c-gray-300: 64 64 64;
-    --c-gray-400: 115 115 115;
-    --c-gray-500: 163 163 163;
-    --c-gray-600: 180 180 180;
-    --c-gray-700: 212 212 212;
-    --c-gray-800: 229 229 229;
-    --c-gray-900: 244 244 244;
-    --c-gray-950: 250 250 250;
+    --c-paper: 26 22 18; /* #1A1612 espresso */
+    --c-canvas: 26 22 18;
+    --c-ink: 244 238 227; /* beige text: 15:1 on espresso */
+    --c-accent: 200 180 138; /* sand on espresso: 9.8:1 */
+    --c-accent-hover: 216 199 162;
+    --c-accent-text: 200 180 138;
+    --c-on-accent: 26 22 18; /* espresso text on sand: 9:1 */
+    --c-muted: 170 160 145; /* 6.9:1 on espresso */
+    --c-line: 56 50 43;
+    --c-photo: 38 33 28;
+    --c-white: 26 22 18;
+    --c-black: 244 238 227;
+    --c-gray-50: 32 28 23;
+    --c-gray-100: 40 35 30;
+    --c-gray-200: 52 46 40;
+    --c-gray-300: 72 66 58;
+    --c-gray-400: 120 112 100;
+    --c-gray-500: 170 160 145;
+    --c-gray-600: 186 177 163;
+    --c-gray-700: 212 205 192;
+    --c-gray-800: 229 223 211;
+    --c-gray-900: 238 232 221;
+    --c-gray-950: 244 238 227;
   }
+
 
   /* The dashboard and Studio keep their own look in either theme. */
   .theme-locked {
@@ -126,7 +127,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  /* Toast progress bars are left alone: the toast library closes a toast when
+     its bar's animation ends, so shortening it would close toasts at once. */
+  *:not(.Toastify__progress-bar), *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -203,8 +206,63 @@ a.active hr {
 /* Areas with the opposite background to the page (the footer is black in
    light mode, white in dark): accent text needs the opposite shade. */
 .inverse-surface {
-  --c-accent-text: 198 241 53;
+  --c-accent-text: 200 180 138;
 }
 :root[data-theme="dark"] .inverse-surface {
-  --c-accent-text: 90 122 0;
+  --c-accent-text: 122 99 56;
+}
+
+/* Toasts (src/components/ui/ShopToaster.jsx): square, mono caps, the page's
+   colours, and a stripe on the left that says what kind of message it is. */
+.shop-toasts {
+  --toastify-toast-width: 22rem;
+  --toast-stripe: rgb(var(--c-ink));
+  padding: 0 var(--gutter);
+}
+.shop-toasts .Toastify__toast {
+  min-height: 0;
+  margin-bottom: 0.5rem;
+  padding: 0.875rem 0.75rem 0.875rem 1rem;
+  border: 1px solid rgb(var(--c-ink));
+  border-left: 4px solid var(--toast-stripe);
+  border-radius: 0;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35);
+  background: rgb(var(--c-paper));
+  color: rgb(var(--c-ink));
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  align-items: center;
+  gap: 0.25rem;
+}
+.shop-toasts .Toastify__toast-icon {
+  width: auto;
+  margin-inline-end: 0.75rem;
+  color: var(--toast-stripe);
+}
+.shop-toasts .Toastify__toast--success { --toast-stripe: rgb(var(--c-accent)); }
+.shop-toasts .Toastify__toast--error { --toast-stripe: #e5383b; }
+.shop-toasts .Toastify__toast--warning { --toast-stripe: rgb(var(--c-ink)); }
+.shop-toasts .Toastify__toast--info,
+.shop-toasts .Toastify__toast--default { --toast-stripe: rgb(var(--c-muted)); }
+.shop-toasts .Toastify__progress-bar {
+  height: 2px;
+  background: var(--toast-stripe);
+}
+.shop-toasts .Toastify__progress-bar--bg {
+  height: 2px;
+  background: rgb(var(--c-line));
+  opacity: 1;
+}
+/* Phones and tablets: above the bottom navigation bar. */
+@media (max-width: 1023px) {
+  .shop-toasts.Toastify__toast-container--bottom-center {
+    bottom: calc(3.5rem + var(--safe-bottom) + 0.75rem);
+    left: 50%;
+    width: min(100%, var(--toastify-toast-width));
+    transform: translateX(-50%);
+    padding: 0 0.75rem;
+  }
 }

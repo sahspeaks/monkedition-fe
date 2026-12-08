@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ToastContainer } from "react-toastify";
 import { ProductItem } from "../components/ProductItem";
 import { useCollections } from "../context/CollectionsContext";
 import useLikes from "../hooks/useLikes";
@@ -198,6 +197,7 @@ function Collection() {
               mrp={item.mrp}
               price={item.price}
               colors={item.color || []}
+              colours={item.colours}
               eager={i < 4}
               quickAdd
               like={isLiked(item._id)}
@@ -216,7 +216,6 @@ function Collection() {
 
   return (
     <div className="pb-section">
-      <ToastContainer />
 
       {/* Title: MEN [ 48 ] */}
       <header className="px-site pt-8 sm:pt-12">

@@ -94,7 +94,7 @@ const BuyPanel = forwardRef(function BuyPanel(
             aria-label={liked ? "Remove from favourites" : "Save to favourites"}
             className="grid h-tap w-tap place-items-center text-ink hover:text-accent"
           >
-            <Heart className={`h-5 w-5 ${liked ? "fill-accent text-accent" : ""}`} strokeWidth={1.75} />
+            <Heart className={`h-5 w-5 ${liked ? "fill-heart text-heart" : ""}`} strokeWidth={1.75} />
           </button>
           <button
             type="button"

@@ -490,7 +490,7 @@ export default function Signup() {
   ];
 
   return (
-    <AuthLayout title="Sign up" intro="Create an account to track orders and save favourites.">
+    <AuthLayout title="Sign up" tab="signup" intro="Create an account to track orders and save favourites.">
       {errors.form && <FormMessage>{errors.form}</FormMessage>}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -547,17 +547,11 @@ export default function Signup() {
           onError={() => setErrors({ form: "Google signup failed. Please try again." })}
           text="signup_with"
           shape="rectangular"
-          width="320"
+          width="300"
         />
       </div>
 
-      <p className="mt-8 font-mono text-label uppercase text-muted">
-        Have an account?{" "}
-        <Link to={`/login${location.search}`} className="text-ink underline hover:text-accent" tabIndex={isSubmitting ? -1 : 0}>
-          Log in
-        </Link>
-      </p>
-      <p className="mt-3 text-xs text-muted">
+      <p className="mt-6 text-center text-xs text-muted">
         By creating an account you agree to our{" "}
         <Link to="/terms" className="underline hover:text-accent">terms</Link> and{" "}
         <Link to="/privacy" className="underline hover:text-accent">privacy policy</Link>.

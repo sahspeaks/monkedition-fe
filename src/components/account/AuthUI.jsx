@@ -1,41 +1,52 @@
 // Shared look for the account pages (docs/STOREFRONT_PLAN.md §5 step 8):
-// a split screen with a photo, and plain square fields.
-import useBrandPhoto from "../../hooks/useBrandPhoto";
-import { sized } from "../../lib/images";
+// one centered card with log in / sign up tabs, and plain square fields.
+import { Link, useLocation } from "react-router-dom";
 
 /**
- * Split screen: a black-and-white product photo on the left (tablet up),
- * the form on the right. Phones get the form only.
+ * The account pages' frame: one centered card on the plain page. Log in and
+ * sign up share it, with LOG IN | SIGN UP tabs that keep the page's query
+ * (e.g. ?returnTo=/place-order); the other pages show a heading instead.
+ * The same on phones and desktop, with room for the bottom navigation.
+ * @param {{ title: string, intro?: string, tab?: "login" | "signup", children: React.ReactNode }} props
  */
-export function AuthLayout({ title, intro, children }) {
-  const photo = useBrandPhoto();
+export function AuthLayout({ title, intro, tab, children }) {
+  const { search } = useLocation();
+  const tabClass = (active) =>
+    `flex min-h-[3.25rem] flex-1 items-center justify-center border-b-2 font-mono text-label uppercase tracking-[0.08em] transition-colors ${
+      active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
+    }`;
 
   return (
-    <div className="grid min-h-[calc(100svh-3.5rem)] md:grid-cols-2 sm:min-h-[calc(100svh-4rem)]">
-      <div className="relative hidden overflow-hidden bg-always-black md:block">
-        {photo && (
-          <img
-            src={sized(photo, 1080)}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-80 grayscale contrast-125"
-          />
-        )}
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgb(0_0_0/0.7)] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-gutter text-always-white">
-          <p className="font-display text-h2 uppercase leading-none">
-            Monk<span className="text-accent-bright">edition</span>
-          </p>
-          <p className="mt-3 max-w-sm font-mono text-label uppercase text-always-white/80">
-            Track orders, save favourites and check out faster.
-          </p>
+    <div className="px-site flex min-h-[calc(100svh-3.5rem)] items-start justify-center pb-[calc(3.5rem+2.5rem+var(--safe-bottom))] pt-8 sm:min-h-[calc(100svh-4rem)] sm:items-center sm:pt-12 lg:pb-16">
+      <div className="w-full max-w-[27rem]">
+        <div className="border border-line bg-canvas shadow-[0_40px_80px_-40px_rgb(0_0_0/0.35)]">
+          {tab ? (
+            <>
+              <h1 className="sr-only">{title}</h1>
+              <nav aria-label="Account" className="flex border-b border-line">
+                <Link to={`/login${search}`} aria-current={tab === "login" ? "page" : undefined} className={tabClass(tab === "login")}>
+                  Log in
+                </Link>
+                <Link to={`/signup${search}`} aria-current={tab === "signup" ? "page" : undefined} className={tabClass(tab === "signup")}>
+                  Sign up
+                </Link>
+              </nav>
+            </>
+          ) : (
+            <h1 className="border-b border-line px-6 pb-4 pt-6 font-display text-h3 uppercase sm:px-8">{title}</h1>
+          )}
+          <div className="px-6 pb-7 pt-6 sm:px-8 sm:pb-8">
+            {intro && <p className="mb-6 text-sm text-muted">{intro}</p>}
+            {children}
+          </div>
         </div>
-      </div>
-      <div className="px-site flex items-start py-10 sm:py-16 md:items-center">
-        <div className="mx-auto w-full max-w-md">
-          <h1 className="font-display text-h1 uppercase">{title}</h1>
-          {intro && <p className="mt-3 text-muted">{intro}</p>}
-          <div className="mt-8">{children}</div>
-        </div>
+        <p className="mt-4 text-center font-mono text-[0.6875rem] uppercase text-muted">
+          <Link to="/terms" className="hover:text-accent">Terms</Link>
+          <span aria-hidden="true"> · </span>
+          <Link to="/privacy" className="hover:text-accent">Privacy</Link>
+          <span aria-hidden="true"> · </span>
+          <Link to="/contact" className="hover:text-accent">Help</Link>
+        </p>
       </div>
     </div>
   );

@@ -409,7 +409,7 @@ function Login() {
   const locked = isSubmitting || isBlocked;
 
   return (
-    <AuthLayout title="Log in" intro="Welcome back.">
+    <AuthLayout title="Log in" tab="login" intro="Welcome back. Log in to track orders and save favourites.">
       {errors.form && <FormMessage>{errors.form}</FormMessage>}
       {isBlocked && (
         <FormMessage>
@@ -459,17 +459,11 @@ function Login() {
           onError={() => setErrors({ form: "Google sign-in failed. Please try again." })}
           text="signin_with"
           shape="rectangular"
-          width="320"
+          width="300"
         />
       </div>
 
-      <p className="mt-8 font-mono text-label uppercase text-muted">
-        New here?{" "}
-        <Link to={`/signup${location.search}`} className="text-ink underline hover:text-accent" tabIndex={locked ? -1 : 0}>
-          Create an account
-        </Link>
-      </p>
-      <p className="mt-3 text-xs text-muted">
+      <p className="mt-6 text-center text-xs text-muted">
         By logging in you agree to our{" "}
         <Link to="/terms" className="underline hover:text-accent">terms</Link> and{" "}
         <Link to="/privacy" className="underline hover:text-accent">privacy policy</Link>.

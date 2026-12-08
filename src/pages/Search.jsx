@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ToastContainer } from "react-toastify";
 import { Search as SearchIcon } from "lucide-react";
 import { searchProducts } from "../api/catalog";
 import { ProductItem } from "../components/ProductItem";
@@ -142,6 +141,7 @@ function Search() {
             mrp={item.mrp}
             price={item.price}
             colors={item.color || []}
+            colours={item.colours}
             eager={i < 4}
             quickAdd
             like={isLiked(item._id)}
@@ -156,7 +156,6 @@ function Search() {
 
   return (
     <div className="pb-section">
-      <ToastContainer />
       <header className="px-site pt-8 sm:pt-12">
         <p className="label text-muted">Search</p>
         <form onSubmit={submit} role="search" className="mt-2 flex items-center gap-3 border-b border-ink">

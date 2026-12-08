@@ -24,6 +24,7 @@ export const rememberViewed = (product) => {
     price: product.price,
     mrp: product.mrp,
     color: product.color ?? [],
+    colours: product.colours ?? [],
   };
   try {
     const list = [entry, ...read().filter((item) => item._id !== entry._id)].slice(0, LIMIT);

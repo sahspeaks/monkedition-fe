@@ -20,6 +20,7 @@ import Product from "./pages/Product";
 import Navbar from "./components/Navbar/Navbar";
 import { CollectionsProvider } from "./context/CollectionsContext";
 import Footer from "./components/Footer";
+import ShopToaster from "./components/ui/ShopToaster";
 import { CartProvider } from "./context/CartContext";
 import PlaceOrder from "./pages/PlaceOrder";
 import { NewAuthProvider, useAuth } from "./context/NewAuthContext";
@@ -98,6 +99,7 @@ function App() {
                 <ScrollToTop /> {/* Scroll restoration feature */}
                 <ShopChrome>
                   <Navbar />
+                  <ShopToaster />
                 </ShopChrome>
                 <Routes>
                   <Route

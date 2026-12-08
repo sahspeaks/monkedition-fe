@@ -11,22 +11,34 @@ import { EASE_OUT_EXPO } from "../../lib/motion";
 const rupees = (n) => `₹${Number(n ?? 0).toLocaleString("en-IN")}`;
 
 /**
- * Phones and tablets: price and `[ ADD TO BAG ]` pinned to the bottom of the
- * screen once the panel's own buttons have scrolled out of view.
+ * Phones and tablets: price and `[ ADD TO BAG ]` pinned just above the bottom
+ * navigation once the panel's own buttons have scrolled out of view.
  */
 export function StickyBuyBar({ watch, price, size, soldOut, onAdd }) {
   const [show, setShow] = useState(false);
   const reduce = useReducedMotion();
 
+  // Checked on every scroll (once per frame): an IntersectionObserver misses
+  // jumps that skip past the buttons, like the reviews link or a fast fling.
   useEffect(() => {
-    const target = watch.current;
-    if (!target) return undefined;
-    const observer = new IntersectionObserver(([entry]) =>
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const target = watch.current;
       // Only once the buttons are above the screen, not before reaching them.
-      setShow(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
+      setShow(Boolean(target) && target.getBoundingClientRect().bottom < 0);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [watch]);
 
   return (
@@ -37,7 +49,7 @@ export function StickyBuyBar({ watch, price, size, soldOut, onAdd }) {
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={reduce ? { duration: 0 } : { duration: 0.35, ease: EASE_OUT_EXPO }}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-canvas pb-[var(--safe-bottom)] lg:hidden"
+          className="fixed inset-x-0 bottom-[calc(3.5rem+var(--safe-bottom))] z-30 border-t border-ink bg-canvas lg:hidden"
         >
           <div className="px-site flex items-center gap-4 py-2">
             <div className="font-mono text-label uppercase tabular-nums">

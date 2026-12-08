@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import sliderService from "../../context/sliderService";
+import { getFeaturedProducts } from "../../api/catalog";
+import { sized } from "../../lib/images";
 import { useCollections } from "../../context/CollectionsContext";
 import { shopAllPath } from "../../lib/shopLinks";
 import { tearClipPath } from "../../lib/torn";
@@ -17,7 +19,7 @@ function Headline({ text }) {
   const words = String(text ?? "").trim().split(/\s+/);
   const last = words.length > 1 ? words.pop() : null;
   return (
-    <h1 className="max-w-[14ch] font-display text-display uppercase text-always-white">
+    <h1 className="max-w-[14ch] font-display text-display uppercase leading-[1.02] text-always-white">
       {words.join(" ")}
       {last && (
         <>
@@ -63,6 +65,47 @@ function TornPhoto({ slide, seed, wide }) {
 }
 
 /**
+ * No active slides: the shop's own products instead of an empty hero. Each
+ * column is a slow, endless scroll of product photos, alternating up and down
+ * and colour / black and white (two columns on phones, four from tablet).
+ * Reduced motion: the global rule stops the scroll and the photos sit still.
+ */
+function ProductWall({ products }) {
+  const columns = [0, 1, 2, 3].map((c) => {
+    // Each column starts at a different product so neighbours don't match.
+    const list = products.map((_, i) => products[(i + c * 2) % products.length]);
+    // At least four photos per loop, so the column is always full.
+    while (list.length < 4) list.push(...list);
+    return list;
+  });
+  return (
+    <div aria-hidden="true" className="absolute inset-0 grid grid-cols-2 gap-px bg-always-black md:grid-cols-4">
+      {columns.map((list, c) => (
+        <div key={c} className={`relative overflow-hidden ${c > 1 ? "hidden md:block" : ""}`}>
+          <div
+            className={`flex flex-col gap-px ${c % 2 ? "animate-wall-down" : "animate-wall-up"}`}
+            style={{ "--wall-duration": `${50 + c * 8}s` }}
+          >
+            {/* The list twice; the track moves by half its height, so the loop is seamless. */}
+            {[...list, ...list].map((product, i) => (
+              <img
+                key={`${product._id}-${i}`}
+                src={sized(product.image, 720)}
+                alt=""
+                loading={i < 3 ? "eager" : "lazy"}
+                className={`aspect-[4/5] w-full bg-photo object-cover ${c % 2 ? "grayscale contrast-125" : ""}`}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+      {/* Product shots are light grey; a tint keeps the white headline readable. */}
+      <div className="absolute inset-0 bg-[rgb(0_0_0/0.35)]" />
+    </div>
+  );
+}
+
+/**
  * The home hero (docs/STOREFRONT_PLAN.md §5 step 2): the active slides from
  * the dashboard, one at a time, each torn into colour and greyscale. Moves on
  * every 7 seconds unless the visitor is pointing at it, focused in it, has
@@ -73,6 +116,7 @@ export default function HomeHero() {
   const wide = useMediaQuery("(min-width: 768px)");
   const { CollectionsData } = useCollections();
   const [slides, setSlides] = useState(null);
+  const [wall, setWall] = useState(null); // products for the fallback, when there are no slides
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const seen = useRef(new Set());
@@ -88,6 +132,17 @@ export default function HomeHero() {
       live = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (slides?.length !== 0) return undefined;
+    let live = true;
+    getFeaturedProducts()
+      .then((items) => live && setWall(items.filter((item) => item.image)))
+      .catch(() => live && setWall([]));
+    return () => {
+      live = false;
+    };
+  }, [slides]);
 
   const count = slides?.length ?? 0;
   const slide = count ? slides[index % count] : null;
@@ -143,9 +198,10 @@ export default function HomeHero() {
       onBlur={() => setPaused(false)}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
-      className="relative isolate h-[calc(100svh-3.5rem)] max-h-[56rem] min-h-[34rem] touch-pan-y overflow-hidden bg-always-black sm:h-[calc(100svh-4rem)]"
+      className="relative isolate h-[calc(100svh-7rem-var(--safe-bottom))] max-h-[56rem] min-h-[30rem] touch-pan-y overflow-hidden bg-always-black sm:h-[calc(100svh-7.5rem-var(--safe-bottom))] lg:h-[calc(100svh-4rem)] lg:min-h-[34rem]"
     >
       {slides === null && <div className="absolute inset-0 animate-pulse bg-photo" />}
+      {count === 0 && wall?.length > 0 && <ProductWall products={wall} />}
 
       <AnimatePresence initial={false}>
         {slide && (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import { ProductItem } from "../components/ProductItem";
 import { useWishlist } from "../context/WhislistContext";
 import { useAuth } from "../context/NewAuthContext";
@@ -81,6 +81,7 @@ const Wishlist = () => {
             mrp={product.mrp}
             price={product.price || 0}
             colors={product.color}
+            colours={product.colours}
             like
             fromWishlist
             quickAdd
@@ -93,7 +94,6 @@ const Wishlist = () => {
 
   return (
     <div className="px-site pb-section pt-8 sm:pt-12">
-      <ToastContainer />
       <h1 className="font-display text-h1 uppercase">
         Favourites{" "}
         {user && !loading && (
