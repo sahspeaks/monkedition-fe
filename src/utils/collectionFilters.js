@@ -38,6 +38,41 @@ export const readFilters = (params, routeCategory, routeSubcategory) => {
   };
 };
 
+/**
+ * Old shop links after a rename. The backend keeps a category's first slug
+ * ("men") when it is renamed ("Unisex"), while shop URLs use the name. Returns
+ * the URL path and query that the given ones should redirect to, or null when
+ * they already use current names (or name nothing we know).
+ * @param {{ slug: string, name: string, children?: { slug: string, name: string }[] }[]} tree
+ */
+export const renamedRoute = (tree, category, subcategory, params) => {
+  const matches = (node, value) => slugOf(node.name) === value || node.slug === value;
+  const topOf = (value) => (tree ?? []).find((top) => matches(top, value));
+  const gender = (value) => {
+    const top = topOf(value);
+    return top ? slugOf(top.name) : value;
+  };
+  const fandom = (key) => {
+    const [g, f] = key.split(":");
+    const top = topOf(g);
+    const child = top?.children?.find((item) => matches(item, f));
+    return top && child ? `${slugOf(top.name)}:${slugOf(child.name)}` : key;
+  };
+
+  const [newCategory, newSubcategory] = fandom(`${slugOf(category)}:${slugOf(subcategory)}`).split(":");
+  const next = new URLSearchParams(params);
+  if (params.has("genders")) next.set("genders", list(params.get("genders")).map(gender).join(","));
+  if (params.has("fandoms")) next.set("fandoms", list(params.get("fandoms")).map(fandom).join(","));
+
+  const changed =
+    newCategory !== slugOf(category) ||
+    newSubcategory !== slugOf(subcategory) ||
+    next.toString() !== new URLSearchParams(params).toString();
+  if (!changed) return null;
+  const query = next.toString().replace(/%2C/g, ",").replace(/%3A/g, ":");
+  return `/collection/${newCategory}/${newSubcategory}${query ? `?${query}` : ""}`;
+};
+
 /** Merges changes into the query, dropping empty values. */
 export const withFilters = (params, changes) => {
   const next = new URLSearchParams(params);
