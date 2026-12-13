@@ -11,7 +11,7 @@ import { useWishlist } from "../../context/WhislistContext";
 import { useCollections } from "../../context/CollectionsContext";
 import { useAuth } from "../../context/NewAuthContext";
 import { genderPath, shopAllPath } from "../../lib/shopLinks";
-import { CountDot, iconButton, navLink, Wordmark } from "./navParts";
+import { CountDot, LogoMark, iconButton, navLink, Wordmark } from "./navParts";
 
 const icon = "h-[18px] w-[18px]";
 
@@ -79,7 +79,8 @@ function Navbar() {
         }`}
       >
         <div className="px-site flex h-14 items-center gap-1 sm:h-16 lg:gap-8">
-          <Link to="/" aria-label="Monkedition, home" className="group shrink-0 text-ink">
+          <Link to="/" aria-label="Monkedition, home" className="group flex shrink-0 items-center gap-2 text-ink sm:gap-2.5">
+            <LogoMark className="h-6 sm:h-7 lg:h-8" />
             <Wordmark className="block text-[1.5rem] sm:text-[1.75rem] lg:text-[2rem]" />
           </Link>
 
