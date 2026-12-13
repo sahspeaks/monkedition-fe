@@ -77,7 +77,8 @@ export function CategoryPills() {
   const pills = Object.entries(CollectionsData ?? {}).flatMap(([gender, items]) =>
     items.map((item) => ({ label: item.name, to: fandomPath(gender, item), image: item.thumbnail })),
   );
-  if (!pills.length) return <div className="h-20 sm:h-32" aria-hidden="true" />;
+  // one collection (the rest hidden in the dashboard) would just repeat itself: keep the spacing only
+  if (pills.length < 2) return <div className="h-20 sm:h-32" aria-hidden="true" />;
   return (
     <nav aria-label="Collections" className="pt-6 sm:pt-10">
       <PillMarquee items={pills} />

@@ -60,8 +60,24 @@ const ProductTypes = ({ types, onChanged }) => {
   );
 };
 
+/** An on/off switch. */
+const Switch = ({ on, disabled, label, onChange }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={on}
+    aria-label={label}
+    title={label}
+    disabled={disabled}
+    onClick={() => onChange(!on)}
+    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-green-600" : "bg-gray-300"}`}
+  >
+    <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
+  </button>
+);
+
 const Categories = () => {
-  const { data, error, loading, reload } = useLoad(() => admin.get("/categories"), []);
+  const { data, setData, error, loading, reload } = useLoad(() => admin.get("/categories"), []);
   const [form, setForm] = useState(null);
   const { busy, error: actionError, run } = useAction();
   const items = data?.items ?? [];
@@ -93,6 +109,23 @@ const Categories = () => {
     });
   };
 
+  // "Show in shop": a hidden category takes everything under it, and their products, out of the shop
+  const hiddenAbove = (category) => {
+    const parent = items.find((c) => c.id === category.parentId);
+    return parent ? (parent.hidden ? parent : hiddenAbove(parent)) : null;
+  };
+  const setShown = (category, shown) =>
+    run(async () => {
+      setData((d) => ({ ...d, items: d.items.map((c) => (c.id === category.id ? { ...c, hidden: !shown } : c)) }));
+      try {
+        await admin.patch(`/categories/${category.id}/visibility`, { hidden: !shown });
+      } catch (err) {
+        await reload();
+        throw err;
+      }
+    });
+  const shownCount = roots.filter((c) => !c.hidden).length;
+
   const edit = (c) =>
     setForm({
       id: c.id,
@@ -102,26 +135,44 @@ const Categories = () => {
       thumbnail: c.thumbnail ?? "",
     });
 
-  const Row = ({ category, depth }) => (
+  const Row = ({ category, depth }) => {
+    const above = hiddenAbove(category);
+    const inShop = !category.hidden && !above;
+    return (
     <>
       <li className="flex flex-wrap items-center justify-between gap-2 py-2" style={{ paddingLeft: `${depth * 1.5}rem` }}>
-        <span className="text-sm">
+        <span className={`text-sm ${inShop ? "" : "text-gray-400"}`}>
           <span className={depth ? "" : "font-medium"}>{category.name}</span>
           <span className="ml-2 text-xs text-gray-500">{category.productCount} products</span>
+          {!inShop && (
+            <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">
+              {above ? `Hidden with ${above.name}` : "Hidden from shop"}
+            </span>
+          )}
         </span>
-        <span className="flex gap-2">
+        <span className="flex items-center gap-2">
+          <span className="flex items-center gap-2 pr-2 text-xs text-gray-500">
+            Show in shop
+            <Switch
+              on={!category.hidden}
+              disabled={busy || Boolean(above)}
+              label={above ? `${category.name} is hidden because ${above.name} is` : `Show ${category.name} in the shop`}
+              onChange={(shown) => setShown(category, shown)}
+            />
+          </span>
           <Button onClick={() => edit(category)}>Edit</Button>
           <Button variant="danger" disabled={busy} onClick={() => remove(category)}>Delete</Button>
         </span>
       </li>
       {childrenOf(category.id).map((child) => <Row key={child.id} category={child} depth={depth + 1} />)}
     </>
-  );
+    );
+  };
 
   return (
     <Page
       title="Categories"
-      subtitle="New categories appear in the shop straight away"
+      subtitle="New categories appear in the shop straight away. Switch off “Show in shop” to hide a category, everything under it and its products; nothing is deleted."
       actions={<Button variant="accent" onClick={() => setForm(BLANK)}>Add category</Button>}
     >
       <Notice>{error || actionError}</Notice>
@@ -155,6 +206,11 @@ const Categories = () => {
             </div>
           </form>
         </Card>
+      )}
+      {data && roots.length > 0 && (
+        <p className="mb-2 text-sm text-gray-600">
+          {shownCount} of {roots.length} top-level categor{roots.length === 1 ? "y" : "ies"} in the shop
+        </p>
       )}
       <Card>
         {loading && !data ? <Spinner /> : (
