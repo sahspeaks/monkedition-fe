@@ -11,6 +11,7 @@ export const COLOURS = [
   ["Fgn", "Flag Green", "#16a34a"], ["Cor", "Coral", "#f08080"], ["Cop", "Copper", "#d97706"],
   ["bn", "Brown", "#431407"], ["Cm", "Charcoal Melange", "#4b5563"], ["BRd", "Brick Red", "#b91c1c"],
   ["Gn", "Bottle Green", "#065f46"], ["Be", "Beige", "#fef3c7"], ["Fl", "Flamingo", "#ec4899"],
+  ["OW", "Off White", "#fffae7"],
 ].map(([code, name, hex]) => ({ code, name, hex }));
 
 export const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];

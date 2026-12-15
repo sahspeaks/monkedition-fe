@@ -3,7 +3,8 @@
 //
 // The shop's hex is a screen swatch (Black #000000); real dyed cotton is never
 // that pure, so recolouring uses `fabric`. These are first estimates: match
-// them to photos of the real Qikink blanks. Melange colours are recoloured as
+// them to photos of the real Qikink blanks (the oversized tee's are Qikink's own,
+// below). Melange colours are recoloured as
 // a flat shade; their speckle can't be simulated.
 import { COLOURS } from "../dashboard/colours";
 
@@ -29,6 +30,21 @@ export const luminance = (hex) => {
 /** Dark garments use the design's dark-tee version by default. */
 export const isDarkFabric = (hex) => luminance(hex) < 0.12;
 
+// The oversized tee's colours, in Qikink's order, with Qikink's hex for the
+// blank. These lead the palette as their own group.
+const OVERSIZED = [
+  ["Bk", "#000000"], ["Nb", "#1C2133"], ["Gm", "#D9D9D9"], ["Gn", "#224400"], ["Rb", "#1F286A"],
+  ["Rd", "#A50404"], ["Mn", "#800000"], ["Pu", "#321641"], ["GYI", "#EF9A31"], ["pb", "#002A2F"],
+  ["OG", "#BAB86D"], ["MYI", "#B5840D"], ["LBp", "#ECD5E6"], ["Lv", "#E6E6FA"], ["Cor", "#E57470"],
+  ["Mnt", "#C3FFE9"], ["BB", "#9ECAED"], ["OW", "#FFFAE7"],
+];
+const OVERSIZED_GROUP = "Oversized T-shirt";
+const oversizedHex = new Map(OVERSIZED);
+const oversizedRank = (code) => {
+  const i = OVERSIZED.findIndex(([c]) => c === code);
+  return i < 0 ? OVERSIZED.length : i;
+};
+
 const groupOf = (hex) => {
   const l = luminance(hex);
   if (l < 0.12) return "Darks";
@@ -37,8 +53,9 @@ const groupOf = (hex) => {
 };
 
 export const PALETTE = COLOURS.map((c) => {
-  const fabric = FABRIC[c.code] ?? c.hex;
-  return { ...c, fabric, group: groupOf(fabric) };
-});
-export const GROUPS = ["Darks", "Mids", "Lights"];
+  const oversized = oversizedHex.get(c.code);
+  const fabric = oversized ?? FABRIC[c.code] ?? c.hex;
+  return { ...c, fabric, group: oversized ? OVERSIZED_GROUP : groupOf(fabric) };
+}).sort((a, b) => oversizedRank(a.code) - oversizedRank(b.code));
+export const GROUPS = [OVERSIZED_GROUP, "Darks", "Mids", "Lights"];
 export const colourOf = (code) => PALETTE.find((c) => c.code === code) ?? null;
