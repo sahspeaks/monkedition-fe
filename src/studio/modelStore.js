@@ -69,6 +69,21 @@ export const BUILTIN_SETS = [
       { id: "collage", label: "Collage", src: photo("men-02", "collage", "jpg"), prints: { FR: 2, BK: 2 } },
     ],
   }),
+  defineSet({
+    id: "unisex-01",
+    name: "Unisex 01 · green oversized",
+    gender: "Unisex",
+    shots: [
+      { id: "front", src: photo("unisex-01", "front", "jpg") },
+      { id: "full_length", label: "Full length", src: photo("unisex-01", "full-length", "jpg"), prints: { FR: 1, LP: 1 } },
+      { id: "front_2", label: "Front · him", src: photo("unisex-01", "front-2", "jpg"), prints: { FR: 1, LP: 1 } },
+      { id: "back", src: photo("unisex-01", "back", "jpg") },
+      { id: "back_2", label: "Back · him", src: photo("unisex-01", "back-2", "jpg"), prints: { BK: 1 } },
+      // her front and his back
+      { id: "front_back", label: "Front + back", src: photo("unisex-01", "front-back", "jpg"), prints: { LP: 1, BK: 1 } },
+      { id: "front_back_2", label: "Front + back 2", src: photo("unisex-01", "front-back-2", "jpg"), prints: { LP: 1, BK: 1 } },
+    ],
+  }),
 ];
 
 export const fetchModelSets = async () => (await admin.get("/studio/model-sets")).items ?? [];

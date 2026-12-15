@@ -203,7 +203,7 @@ const ModelsStep = ({ draft, update, step, index }) => {
       </label>
       <div>
         <p className="label mb-2 text-[var(--text-3)]">Model</p>
-        <Segmented label="Model" options={[["All", "All"], ["Men", "Men"], ["Women", "Women"]]} value={gender} onChange={setGender} />
+        <Segmented label="Model" options={[["All", "All"], ["Men", "Men"], ["Women", "Women"], ["Unisex", "Unisex"]]} value={gender} onChange={setGender} />
       </div>
       <div>
         <p className="label mb-2 text-[var(--text-3)]">Source</p>
