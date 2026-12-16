@@ -36,6 +36,24 @@ export const DEFAULT_ADD_INFO =
 export const renamed = (current, name) =>
   current.description === defaultDescription(current.name) ? { name, description: defaultDescription(name) } : { name };
 
+/**
+ * What typing an MRP changes. With a price, the discount becomes the whole
+ * percent closest to that MRP; without one, the price comes from the MRP and
+ * the discount. The shop works the MRP back out from price and discount, so it
+ * can land a rupee or two off the number typed.
+ */
+export const fromMrp = (mrp, price, discount) => {
+  const m = Number(mrp) || 0;
+  const p = Number(price) || 0;
+  if (m <= 0) return { discount: "0" };
+  if (p > 0) {
+    const d = Math.min(90, Math.max(0, Math.round((1 - p / m) * 100)));
+    return { discount: String(d) };
+  }
+  const d = Math.min(90, Math.max(0, Number(discount) || 0));
+  return { price: String(Math.round(m * (1 - d / 100))) };
+};
+
 export const EMPTY_DETAILS = () => ({
   seeded: false,
   copyFilled: false,

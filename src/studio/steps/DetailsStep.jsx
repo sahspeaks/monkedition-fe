@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { Check, Circle, RotateCw } from "lucide-react";
 import { admin, errorText } from "../../dashboard/api";
 import { SIZES } from "../../dashboard/colours";
-import { DEFAULT_ADD_INFO, DEFAULT_DETAILS, DETAIL_RULES, defaultDescription, detailLines, mrpOf, renamed } from "../details";
+import { DEFAULT_ADD_INFO, DEFAULT_DETAILS, DETAIL_RULES, defaultDescription, detailLines, fromMrp, mrpOf, renamed } from "../details";
 import ShopCard from "../ui/ShopCard";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -34,6 +34,8 @@ const DetailsStep = ({ draft, update, step, index }) => {
   const x = draft.details;
   const [taxonomy, setTaxonomy] = useState(null);
   const [loadError, setLoadError] = useState("");
+  // what is typed in the MRP box, while it has focus
+  const [mrpText, setMrpText] = useState(null);
 
   const load = () => {
     setLoadError("");
@@ -184,11 +186,31 @@ const DetailsStep = ({ draft, update, step, index }) => {
               <input id="d-disc" type="number" min="0" max="90" step="1" value={x.discount} onChange={(e) => set({ discount: e.target.value })} placeholder="0" className={`${lineInput} font-mono text-xl`} />
             </div>
             <div>
-              <p className="label mb-2 text-[var(--text-3)]">MRP shown</p>
-              <p className="border-b border-transparent pb-2 font-mono text-xl text-[var(--text-2)]">{price && discount > 0 ? rupees(mrpOf(price, discount)) : "—"}</p>
+              <FieldLabel htmlFor="d-mrp">MRP shown (₹)</FieldLabel>
+              <input
+                id="d-mrp"
+                type="number"
+                min="1"
+                step="1"
+                inputMode="numeric"
+                value={mrpText ?? (price && discount > 0 ? String(mrpOf(price, discount)) : "")}
+                onFocus={(e) => setMrpText(e.target.value)}
+                onBlur={() => setMrpText(null)}
+                onChange={(e) => {
+                  setMrpText(e.target.value);
+                  set(fromMrp(e.target.value, x.price, x.discount));
+                }}
+                placeholder={price ? String(price) : "1999"}
+                className={`${lineInput} font-mono text-xl`}
+              />
+              {mrpText && price > 0 && Number(mrpText) !== mrpOf(price, discount) && (
+                <p className="mt-1 text-[11px] text-[var(--text-3)]">
+                  Shop shows {rupees(mrpOf(price, discount))} at a whole {discount}% off
+                </p>
+              )}
             </div>
           </div>
-          <p className="text-[11px] text-[var(--text-3)]">Customers pay the price; the MRP and the discount are what the shop shows crossed out.</p>
+          <p className="text-[11px] text-[var(--text-3)]">Customers pay the price; the MRP and the discount are what the shop shows crossed out. Type an MRP and the discount follows; with no price yet, the price follows instead.</p>
         </Section>
 
         <Section id="organisation" title="Organisation">
