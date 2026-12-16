@@ -4,13 +4,14 @@ import { Check, Star } from "lucide-react";
 import { admin } from "../api";
 import { COLOURS, SIZES } from "../colours";
 import ImageDrop from "../ImageDrop";
+import { DEFAULT_ADD_INFO, DEFAULT_DETAILS, defaultDescription, renamed } from "../../studio/details";
 import { LinkButton, Badge, Button, Card, Field, Input, Notice, Page, Select, Spinner, Textarea, useAction, useLoad } from "../ui";
 
 const BLANK = {
   name: "",
-  description: "",
-  details: "",
-  addInfo: "",
+  description: defaultDescription(""),
+  details: DEFAULT_DETAILS,
+  addInfo: DEFAULT_ADD_INFO,
   category: "",
   productCategory: "",
   price: "",
@@ -217,7 +218,7 @@ const ProductEditor = () => {
         <div className="lg:col-span-2 space-y-4">
           <Card title="Details">
             <div className="space-y-4">
-              <Field label="Name"><Input required maxLength={200} value={form.name} onChange={(e) => set("name", e.target.value)} /></Field>
+              <Field label="Name"><Input required maxLength={200} value={form.name} onChange={(e) => (setSaved(""), setForm((current) => ({ ...current, ...renamed(current, e.target.value) })))} /></Field>
               <Field label="Description"><Textarea required maxLength={5000} value={form.description} onChange={(e) => set("description", e.target.value)} /></Field>
               <Field label="Details" hint="One per line, e.g. Fabric: 100% Cotton">
                 <Textarea value={form.details} onChange={(e) => set("details", e.target.value)} />

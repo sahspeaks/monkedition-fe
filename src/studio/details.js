@@ -17,8 +17,28 @@ export const mrpOf = (price, discount) => {
   return Math.round(((p * 100) / (100 - d)) * 100) / 100;
 };
 
+// Default copy for a new oversized tee; the person can change any of it.
+export const defaultDescription = (name) =>
+  `Step up your style with our ${name.trim() || "oversized tee"}, expertly crafted from a durable and soft 240 GSM, 100% cotton fabric • We've enhanced the material with a specialized super combed and bio-washed process, giving it a smooth, luxurious feel that's soft against your skin • The shirt is also pre-shrunk to ensure a perfect fit that lasts, while the Lycra ribbed neckline prevents stretching and maintains its shape • Designed with a modern unisex oversized fit, this tee is a must-have for any fan looking for both premium quality and iconic style`;
+
+export const DEFAULT_DETAILS = [
+  "Fabric: 100% Cotton",
+  "Thickness: 240 GSM (grams per square meter)",
+  "Fit: Oversized, Unisex",
+  "Neck: Lycra Ribbed",
+  "Features: Super Combed, Pre-Shrunk, Bio-Washed",
+].join("\n");
+
+export const DEFAULT_ADD_INFO =
+  "Washing Instructions: Machine wash cold, inside-out, on a gentle cycle. Use mild detergent and wash with similar colors. Tumble dry low or hang-dry in the shade. Do not iron on the print. Use non-chlorine bleach only when necessary.";
+
+/** A new name, and the description too while it is still the untouched default. */
+export const renamed = (current, name) =>
+  current.description === defaultDescription(current.name) ? { name, description: defaultDescription(name) } : { name };
+
 export const EMPTY_DETAILS = () => ({
   seeded: false,
+  copyFilled: false,
   name: "",
   description: "",
   details: "",
