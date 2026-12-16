@@ -60,7 +60,7 @@ export const colorMap = {
   Bk: "bg-[#000000]",
   Be: "bg-[#fef3c7]",
   Fl: "bg-[#ec4899]",
-  OW: "bg-[#f4f3e7]",
+  OFw: "bg-[#f4f3e7]",
 };
 
 export const CollectionsProvider = ({ children }) => {

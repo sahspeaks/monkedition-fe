@@ -36,7 +36,7 @@ const OVERSIZED = [
   ["Bk", "#000000"], ["Nb", "#1C252F"], ["Gm", "#B4B6BA"], ["Gn", "#2C4A33"], ["Rb", "#2E375D"],
   ["Rd", "#872A22"], ["Mn", "#3C1C1F"], ["Pu", "#3C2C47"], ["GYI", "#D6A242"], ["pb", "#2B4146"],
   ["OG", "#3E3E28"], ["MYI", "#A88B3D"], ["LBp", "#DBC4CF"], ["Lv", "#C9C2DA"], ["Cor", "#A2625D"],
-  ["Mnt", "#B3DCD5"], ["BB", "#AED0DC"], ["OW", "#E9E8DD"],
+  ["Mnt", "#B3DCD5"], ["BB", "#AED0DC"], ["OFw", "#E9E8DD"],
 ];
 const OVERSIZED_GROUP = "Oversized T-shirt";
 const oversizedHex = new Map(OVERSIZED);
