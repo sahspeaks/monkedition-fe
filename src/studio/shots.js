@@ -35,8 +35,12 @@ export const spotName = (slot, spot, count = 1) => (count > 1 ? `${slot} ${spot}
 // The sets Studio knows, so the step checks (which see only the draft) can
 // read each photo's boxes. StudioApp keeps this up to date.
 const known = new Map();
-export const rememberSets = (sets) => {
+let complete = false; // false until the saved sets have loaded
+export const rememberSets = (sets, loaded = true) => {
   known.clear();
   sets.forEach((set) => known.set(set.id, set));
+  complete = loaded;
 };
 export const knownSet = (id) => known.get(id);
+/** A set a draft chose that has since been removed (only known once the library has loaded). */
+export const isGoneSet = (id) => complete && !known.has(id);

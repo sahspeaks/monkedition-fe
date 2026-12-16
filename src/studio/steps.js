@@ -1,15 +1,17 @@
 // The 8 steps, and the rule that unlocks "Next" on each (docs/STUDIO_PLAN.md §5).
 import { Crosshair, FileText, Images, Palette, Rocket, ScanBarcode, Upload, Users } from "lucide-react";
 import { placementKey } from "./placementStore";
-import { knownSet, spotsOf } from "./shots";
+import { isGoneSet, knownSet, spotsOf } from "./shots";
 import { EMPTY_DETAILS, detailsMissing } from "./details";
 import { skusMissing } from "./skus";
 
+// A draft may still name a model set that was removed since; it no longer counts.
+const liveSetIds = (d) => d.modelSetIds.filter((id) => !isGoneSet(id));
 const slotsOf = (d) => new Set(d.design.files.map((f) => f.slot));
 /** Every print box this product needs: set × chosen photo × each box the photo takes for the design's slots. */
 const usedAnglesNeedingBox = (d) => {
   const slots = slotsOf(d);
-  return d.modelSetIds.flatMap((setId) =>
+  return liveSetIds(d).flatMap((setId) =>
     (d.anglesBySet[setId] ?? []).flatMap((angle) =>
       spotsOf(knownSet(setId), angle, slots).map(({ slot, spot }) => placementKey(setId, angle, slot, spot)),
     ),
@@ -43,7 +45,7 @@ export const STEPS = [
     title: "Cast your models",
     subtitle: "Pick model sets from the library, or create a new one.",
     missing: (d) =>
-      !d.modelSetIds.length ? "Pick at least one model set" : !usedAnglesNeedingBox(d).length ? "Choose an angle that can take one of the designs" : null,
+      !liveSetIds(d).length ? "Pick at least one model set" : !usedAnglesNeedingBox(d).length ? "Choose an angle that can take one of the designs" : null,
   },
   {
     key: "colours",
