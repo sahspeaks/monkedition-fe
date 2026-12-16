@@ -9,12 +9,12 @@
 import { COLOURS } from "../dashboard/colours";
 
 const FABRIC = {
-  Bk: "#18181A", Wh: "#F1F0EC", Yl: "#E8C23A", BB: "#A9C8E8", SG: "#8E959C", Sb: "#6FB4DE",
-  Rb: "#2F4FA2", Rd: "#B3242B", Pu: "#6A3E8E", pb: "#1F5466", Ph: "#F2C9A8", or: "#E2672A",
-  OG: "#55613A", NYI: "#E3E35A", Nb: "#1F2A44", MYI: "#D39B26", Mh: "#8A6F5C", Mnt: "#BFE3D0",
-  Mn: "#5C1F2A", LBp: "#F2C9D3", Lv: "#C7B8E0", Jd: "#2E9E7E", Gm: "#B4B6BA", GYI: "#E5A425",
-  Fgn: "#2E7D45", Cor: "#EE8A78", Cop: "#B8692F", bn: "#4A3326", Cm: "#45474B", BRd: "#9C3329",
-  Gn: "#1E4D36", Be: "#D9C9A8", Fl: "#E36B9A",
+  Bk: "#18181A", Wh: "#F1F0EC", Yl: "#E8C23A", BB: "#AED0DC", SG: "#8E959C", Sb: "#6FB4DE",
+  Rb: "#2E375D", Rd: "#872A22", Pu: "#3C2C47", pb: "#2B4146", Ph: "#F2C9A8", or: "#E2672A",
+  OG: "#3E3E28", NYI: "#E3E35A", Nb: "#1C252F", MYI: "#A88B3D", Mh: "#8A6F5C", Mnt: "#B3DCD5",
+  Mn: "#3C1C1F", LBp: "#DBC4CF", Lv: "#C9C2DA", Jd: "#2E9E7E", Gm: "#B4B6BA", GYI: "#D6A242",
+  Fgn: "#2E7D45", Cor: "#A2625D", Cop: "#B8692F", bn: "#4A3326", Cm: "#45474B", BRd: "#9C3329",
+  Gn: "#2C4A33", Be: "#D9C9A8", Fl: "#E36B9A",
 };
 
 /** Relative luminance 0..1 (sRGB). */
@@ -33,10 +33,10 @@ export const isDarkFabric = (hex) => luminance(hex) < 0.12;
 // The oversized tee's colours, in Qikink's order, with Qikink's hex for the
 // blank. These lead the palette as their own group.
 const OVERSIZED = [
-  ["Bk", "#000000"], ["Nb", "#1C2133"], ["Gm", "#B4B6BA"], ["Gn", "#224400"], ["Rb", "#1F286A"],
-  ["Rd", "#A50404"], ["Mn", "#800000"], ["Pu", "#321641"], ["GYI", "#EF9A31"], ["pb", "#002A2F"],
-  ["OG", "#BAB86D"], ["MYI", "#B5840D"], ["LBp", "#ECD5E6"], ["Lv", "#E6E6FA"], ["Cor", "#E57470"],
-  ["Mnt", "#C3FFE9"], ["BB", "#9ECAED"], ["OW", "#FFFAE7"],
+  ["Bk", "#000000"], ["Nb", "#1C252F"], ["Gm", "#B4B6BA"], ["Gn", "#2C4A33"], ["Rb", "#2E375D"],
+  ["Rd", "#872A22"], ["Mn", "#3C1C1F"], ["Pu", "#3C2C47"], ["GYI", "#D6A242"], ["pb", "#2B4146"],
+  ["OG", "#3E3E28"], ["MYI", "#A88B3D"], ["LBp", "#DBC4CF"], ["Lv", "#C9C2DA"], ["Cor", "#A2625D"],
+  ["Mnt", "#B3DCD5"], ["BB", "#AED0DC"], ["OW", "#E9E8DD"],
 ];
 const OVERSIZED_GROUP = "Oversized T-shirt";
 const oversizedHex = new Map(OVERSIZED);
