@@ -48,7 +48,7 @@ export const colorMap = {
   LBp: "bg-[#fbcfe8]",
   Lv: "bg-[#e9d5ff]",
   Jd: "bg-[#34d399]",
-  Gm: "bg-[#d1d5db]",
+  Gm: "bg-[#c2c4c7]",
   GYI: "bg-[#f59e0b]",
   Fgn: "bg-[#16a34a]",
   Cor: "bg-[#f08080]",

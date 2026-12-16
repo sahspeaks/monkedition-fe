@@ -40,7 +40,7 @@ export const planRenders = (draft, modelSets) => {
           })
           .filter(Boolean);
         if (!prints.length) continue;
-        const body = { src, hex: colour.fabric, prints: prints.map(({ slot, ...p }) => p) }; // eslint-disable-line no-unused-vars
+        const body = { src, hex: colour.fabric, ...(colour.texture ? { texture: colour.texture } : {}), prints: prints.map(({ slot, ...p }) => p) }; // eslint-disable-line no-unused-vars
         plan.push({ id: renderId(setId, angle, code), setId, set, angle, code, colour, src, body, signature: JSON.stringify(body) });
       }
     }

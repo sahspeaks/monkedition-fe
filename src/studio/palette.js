@@ -12,7 +12,7 @@ const FABRIC = {
   Bk: "#18181A", Wh: "#F1F0EC", Yl: "#E8C23A", BB: "#A9C8E8", SG: "#8E959C", Sb: "#6FB4DE",
   Rb: "#2F4FA2", Rd: "#B3242B", Pu: "#6A3E8E", pb: "#1F5466", Ph: "#F2C9A8", or: "#E2672A",
   OG: "#55613A", NYI: "#E3E35A", Nb: "#1F2A44", MYI: "#D39B26", Mh: "#8A6F5C", Mnt: "#BFE3D0",
-  Mn: "#5C1F2A", LBp: "#F2C9D3", Lv: "#C7B8E0", Jd: "#2E9E7E", Gm: "#B8B8B6", GYI: "#E5A425",
+  Mn: "#5C1F2A", LBp: "#F2C9D3", Lv: "#C7B8E0", Jd: "#2E9E7E", Gm: "#B4B6BA", GYI: "#E5A425",
   Fgn: "#2E7D45", Cor: "#EE8A78", Cop: "#B8692F", bn: "#4A3326", Cm: "#45474B", BRd: "#9C3329",
   Gn: "#1E4D36", Be: "#D9C9A8", Fl: "#E36B9A",
 };
@@ -33,7 +33,7 @@ export const isDarkFabric = (hex) => luminance(hex) < 0.12;
 // The oversized tee's colours, in Qikink's order, with Qikink's hex for the
 // blank. These lead the palette as their own group.
 const OVERSIZED = [
-  ["Bk", "#000000"], ["Nb", "#1C2133"], ["Gm", "#D9D9D9"], ["Gn", "#224400"], ["Rb", "#1F286A"],
+  ["Bk", "#000000"], ["Nb", "#1C2133"], ["Gm", "#B4B6BA"], ["Gn", "#224400"], ["Rb", "#1F286A"],
   ["Rd", "#A50404"], ["Mn", "#800000"], ["Pu", "#321641"], ["GYI", "#EF9A31"], ["pb", "#002A2F"],
   ["OG", "#BAB86D"], ["MYI", "#B5840D"], ["LBp", "#ECD5E6"], ["Lv", "#E6E6FA"], ["Cor", "#E57470"],
   ["Mnt", "#C3FFE9"], ["BB", "#9ECAED"], ["OW", "#FFFAE7"],
@@ -52,10 +52,18 @@ const groupOf = (hex) => {
   return "Mids";
 };
 
+// Heathered yarn: the recolour adds a fine speckle a flat colour can't show.
+// Grey Melange's fabric (#B4B6BA) sits below its look (#C2C4C7, the shop
+// swatch) because studio light on the model photos lifts the lit cloth.
+const MELANGE = new Set(["Gm", "Cm"]);
+
 export const PALETTE = COLOURS.map((c) => {
   const oversized = oversizedHex.get(c.code);
   const fabric = oversized ?? FABRIC[c.code] ?? c.hex;
-  return { ...c, fabric, group: oversized ? OVERSIZED_GROUP : groupOf(fabric) };
+  const texture = MELANGE.has(c.code) ? "melange" : null;
+  return { ...c, fabric, texture, group: oversized ? OVERSIZED_GROUP : groupOf(fabric) };
 }).sort((a, b) => oversizedRank(a.code) - oversizedRank(b.code));
 export const GROUPS = [OVERSIZED_GROUP, "Darks", "Mids", "Lights"];
 export const colourOf = (code) => PALETTE.find((c) => c.code === code) ?? null;
+/** The recolour texture for a fabric colour ("melange" or null). */
+export const textureOfFabric = (hex) => PALETTE.find((c) => c.fabric.toLowerCase() === String(hex).toLowerCase())?.texture ?? null;

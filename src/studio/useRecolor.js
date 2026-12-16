@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { mockupsApi } from "../dashboard/mockups/api";
 import { errorText } from "../dashboard/api";
+import { textureOfFabric } from "./palette";
 
 const cache = new Map(); // key -> object URL
 const pending = new Map(); // key -> Promise<object URL>
@@ -16,7 +17,7 @@ export const loadRecolor = (src, hex, width = 800) => {
     pending.set(
       key,
       mockupsApi
-        .recolor(src, hex, width)
+        .recolor(src, hex, width, textureOfFabric(hex))
         .then((blob) => {
           const url = URL.createObjectURL(blob);
           cache.set(key, url);

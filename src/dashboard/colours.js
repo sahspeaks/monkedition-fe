@@ -7,7 +7,7 @@ export const COLOURS = [
   ["OG", "Olive Green", "#3d550c"], ["NYI", "Neon Yellow", "#fde047"], ["Nb", "Navy Blue", "#1e40af"],
   ["MYI", "Mustard Yellow", "#ca8a04"], ["Mh", "Mocha", "#a8a29e"], ["Mnt", "Mint", "#bbf7d0"],
   ["Mn", "Maroon", "#7f1d1d"], ["LBp", "Light Baby Pink", "#fbcfe8"], ["Lv", "Lavender", "#e9d5ff"],
-  ["Jd", "Jade", "#34d399"], ["Gm", "Grey Melange", "#d1d5db"], ["GYI", "Golden Yellow", "#f59e0b"],
+  ["Jd", "Jade", "#34d399"], ["Gm", "Grey Melange", "#c2c4c7"], ["GYI", "Golden Yellow", "#f59e0b"],
   ["Fgn", "Flag Green", "#16a34a"], ["Cor", "Coral", "#f08080"], ["Cop", "Copper", "#d97706"],
   ["bn", "Brown", "#431407"], ["Cm", "Charcoal Melange", "#4b5563"], ["BRd", "Brick Red", "#b91c1c"],
   ["Gn", "Bottle Green", "#065f46"], ["Be", "Beige", "#fef3c7"], ["Fl", "Flamingo", "#ec4899"],
