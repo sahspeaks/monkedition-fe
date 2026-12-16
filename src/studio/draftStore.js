@@ -6,13 +6,33 @@
 import { admin } from "../dashboard/api";
 import { STEPS } from "./steps";
 import { EMPTY_DETAILS } from "./details";
+import { colourOf } from "./palette";
 
 /** Steps with a real screen use their own rule (steps.js); the rest use "Mark as done". */
 export const BUILT_STEPS = new Set(["design", "models", "colours", "placement", "review", "details", "skus", "publish"]);
 
 const emptyDesign = () => ({ name: "", categoryId: null, series: "", categoryPath: "", files: [] });
 
-export const normalise = (d) => ({
+// Colour codes that were renamed: OW was a guess, Qikink's code is OFw.
+const RENAMED = { OW: "OFw" };
+const renameCode = (code) => RENAMED[code] ?? code;
+/** "OW-S" → "OFw-S", "OW" → "OFw"; other keys stay. */
+const renameKeys = (obj) =>
+  obj && typeof obj === "object"
+    ? Object.fromEntries(Object.entries(obj).map(([key, value]) => [key.replace(/^([^-]+)(?=-|$)/, renameCode), value]))
+    : {};
+
+export const normalise = (raw) => {
+  const d = { ...raw };
+  // renamed codes move over; codes no palette knows any more are dropped
+  if (Array.isArray(d.colours)) d.colours = [...new Set(d.colours.map(renameCode))].filter((code) => colourOf(code));
+  for (const field of ["variantByColour", "mainByColour", "skus", "stock"]) if (d[field]) d[field] = renameKeys(d[field]);
+  if (d.renders && typeof d.renders === "object")
+    d.renders = Object.fromEntries(Object.entries(d.renders).map(([id, r]) => [id, r && RENAMED[r.code] ? { ...r, code: renameCode(r.code) } : r]));
+  return normaliseShape(d);
+};
+
+const normaliseShape = (d) => ({
   ...d,
   name: typeof d.name === "string" && d.name ? d.name : "Untitled product",
   doneSteps: Array.isArray(d.doneSteps) ? d.doneSteps : [],
