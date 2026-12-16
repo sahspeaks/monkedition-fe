@@ -64,9 +64,9 @@ export const mockupsApi = {
   /** Studio's live preview: photo, recoloured, with the design printed in the box. */
   studioRender: (body) => call("/studio/render", { method: "POST", json: { ...body, src: new URL(body.src, window.location.origin).href }, as: "blob" }),
   /** A model photo with its green garment recoloured (Studio). `src` may be a path on this site. */
-  recolor: (src, hex, width = 800) => {
+  recolor: (src, hex, width = 800, texture = null) => {
     const url = new URL(src, window.location.origin).href;
-    const query = new URLSearchParams({ src: url, hex: hex.replace("#", ""), w: String(width) });
+    const query = new URLSearchParams({ src: url, hex: hex.replace("#", ""), w: String(width), ...(texture ? { texture } : {}) });
     return call(`/studio/recolor?${query}`, { as: "blob" });
   },
 };

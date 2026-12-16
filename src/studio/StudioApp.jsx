@@ -61,9 +61,9 @@ const StudioApp = () => {
   }, [isStaff, reloadLibrary]);
   const modelSets = useMemo(() => {
     const sets = [...BUILTIN_SETS, ...library.sets];
-    rememberSets(sets); // the step checks read each photo's print boxes from here
+    rememberSets(sets, library.status === "ready"); // the step checks read each photo's print boxes from here
     return sets;
-  }, [library.sets]);
+  }, [library.sets, library.status]);
   const addModelSet = useCallback((set) => setLibrary((l) => ({ ...l, sets: [set, ...l.sets.filter((s) => s.id !== set.id)] })), []);
   const removeModelSet = useCallback(async (id) => {
     await deleteModelSet(id);

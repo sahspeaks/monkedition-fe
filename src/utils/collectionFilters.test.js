@@ -5,6 +5,7 @@ import {
   formatPrice,
   parsePrice,
   readFilters,
+  renamedRoute,
   sizesIn,
   slugOf,
   sortProducts,
@@ -97,4 +98,21 @@ test("price bands read naturally", () => {
   assert.equal(priceLabel([0, 499]), "Under ₹500");
   assert.equal(priceLabel([500, 999]), "₹500–999");
   assert.equal(priceLabel([2000]), "₹2000+");
+});
+
+test("renamedRoute moves old category slugs to current names", () => {
+  const tree = [
+    { slug: "men", name: "Unisex", children: [{ slug: "marvel-mode", name: "Marvel Mode" }] },
+    { slug: "women", name: "Women", children: [{ slug: "anime", name: "Anime Verse" }] },
+  ];
+  const none = new URLSearchParams();
+  assert.equal(renamedRoute(tree, "men", "marvel-mode", none), "/collection/unisex/marvel-mode");
+  assert.equal(renamedRoute(tree, "unisex", "marvel-mode", none), null);
+  assert.equal(renamedRoute(tree, "women", "anime", none), "/collection/women/anime-verse");
+  assert.equal(
+    renamedRoute(tree, "men", "marvel-mode", new URLSearchParams("genders=men,women&fandoms=men:marvel-mode&sort=new")),
+    "/collection/unisex/marvel-mode?genders=unisex,women&fandoms=unisex:marvel-mode&sort=new",
+  );
+  // Unknown categories are left for the "not found" page.
+  assert.equal(renamedRoute(tree, "kids", "toys", none), null);
 });

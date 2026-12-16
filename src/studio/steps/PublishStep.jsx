@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, ArrowRight, Boxes, Check, EyeOff, Loader2, Plus, Rocket, ShoppingBag, XCircle } from "lucide-react";
+import { useAuth } from "../../context/NewAuthContext";
 import { errorText } from "../../dashboard/api";
 import { useStudio } from "../context";
 import { newDraft } from "../draftStore";
@@ -56,6 +57,7 @@ const PublishStep = ({ draft, update, step, index }) => {
   const { setDrafts } = useStudio();
   const navigate = useNavigate();
   const body = useMemo(() => buildProduct(draft), [draft]);
+  const isAdmin = Boolean(useAuth().user?.roles?.includes("ADMIN"));
   const warnings = useMemo(() => publishWarnings(draft, body), [draft, body]);
   const [stage, setStage] = useState(null); // null | "save" | "stock" | "status" | "done"
   const [stockResult, setStockResult] = useState(null); // { created, kept } from the last publish
@@ -69,7 +71,7 @@ const PublishStep = ({ draft, update, step, index }) => {
     setMode(hidden ? "hidden" : "live");
     setError(null);
     try {
-      const result = await publishDraft(draft, { hidden }, setStage);
+      const result = await publishDraft(draft, { hidden, isAdmin }, setStage);
       setStockResult(result.stock);
       update((d) => ({ ...d, published: { productId: result.id, slug: result.slug, hidden, at: Date.now() } }));
       setStage("done");

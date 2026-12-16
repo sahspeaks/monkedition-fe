@@ -1,7 +1,7 @@
 // The sections under the home hero (docs/STOREFRONT_PLAN.md §5 step 2).
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getNewProducts } from "../../api/catalog";
+import { getCategoryTree, getNewProducts } from "../../api/catalog";
 import { useCollections } from "../../context/CollectionsContext";
 import useLikes from "../../hooks/useLikes";
 import useRecentlyViewed from "../../hooks/useRecentlyViewed";
@@ -77,7 +77,8 @@ export function CategoryPills() {
   const pills = Object.entries(CollectionsData ?? {}).flatMap(([gender, items]) =>
     items.map((item) => ({ label: item.name, to: fandomPath(gender, item), image: item.thumbnail })),
   );
-  if (!pills.length) return <div className="h-20 sm:h-32" aria-hidden="true" />;
+  // one collection (the rest hidden in the dashboard) would just repeat itself: keep the spacing only
+  if (pills.length < 2) return <div className="h-20 sm:h-32" aria-hidden="true" />;
   return (
     <nav aria-label="Collections" className="pt-6 sm:pt-10">
       <PillMarquee items={pills} />
@@ -110,15 +111,34 @@ export function JustDropped() {
   );
 }
 
-/** Men and Women, as two big photo tiles. */
+/** Top-level category name → its own thumbnail, set in Dashboard › Categories. */
+function useCategoryPhotos() {
+  const [photos, setPhotos] = useState({});
+  useEffect(() => {
+    let live = true;
+    getCategoryTree()
+      .then((tree) => {
+        if (live) setPhotos(Object.fromEntries(tree.filter((top) => top.thumbnail).map((top) => [top.name, top.thumbnail])));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return photos;
+}
+
+/** The top-level categories, as big photo tiles. */
 export function GenderTiles() {
   const { CollectionsData } = useCollections();
+  const ownPhotos = useCategoryPhotos();
   const genders = Object.keys(CollectionsData ?? {}).filter((g) => CollectionsData[g]?.length);
   if (!genders.length) return null;
   return (
     <section className="px-site mt-section grid gap-3 sm:gap-4 md:grid-cols-2">
       {genders.map((gender) => {
-        const photo = CollectionsData[gender].find((item) => item.thumbnail)?.thumbnail;
+        // The category's own picture, else the first of its collections'.
+        const photo = ownPhotos[gender] ?? CollectionsData[gender].find((item) => item.thumbnail)?.thumbnail;
         return (
           <Link
             key={gender}

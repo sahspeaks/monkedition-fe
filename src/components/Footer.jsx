@@ -3,7 +3,7 @@ import { useCollections } from "../context/CollectionsContext";
 import { genderPath, shopAllPath } from "../lib/shopLinks";
 import { TornEdge } from "./ui/Torn";
 import ThemeToggle from "./ui/ThemeToggle";
-import { Wordmark } from "./Navbar/navParts";
+import { LogoMark, Wordmark } from "./Navbar/navParts";
 
 const EMAIL = "monkedition@gmail.com";
 
@@ -54,7 +54,8 @@ function Footer() {
       <TornEdge seed={31} side="bottom" className="text-canvas" fibre="text-ink" />
       <div className="px-site grid gap-12 pb-12 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-gutter lg:pb-16 lg:pt-16">
         <div className="lg:col-span-5">
-          <Link to="/" aria-label="Monkedition, home" className="group inline-block">
+          <Link to="/" aria-label="Monkedition, home" className="group inline-flex items-center gap-3">
+            <LogoMark className="h-[0.9em] text-h2" />
             <Wordmark className="text-h2" />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/60">

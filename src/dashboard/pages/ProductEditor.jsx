@@ -2,19 +2,23 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Check, Star } from "lucide-react";
 import { admin } from "../api";
+import { useAuth } from "../../context/NewAuthContext";
+import { marginText } from "../margin";
 import { COLOURS, SIZES } from "../colours";
 import ImageDrop from "../ImageDrop";
+import { DEFAULT_ADD_INFO, DEFAULT_DETAILS, defaultDescription, renamed } from "../../studio/details";
 import { LinkButton, Badge, Button, Card, Field, Input, Notice, Page, Select, Spinner, Textarea, useAction, useLoad } from "../ui";
 
 const BLANK = {
   name: "",
-  description: "",
-  details: "",
-  addInfo: "",
+  description: defaultDescription(""),
+  details: DEFAULT_DETAILS,
+  addInfo: DEFAULT_ADD_INFO,
   category: "",
   productCategory: "",
   price: "",
   discountPercentage: "0",
+  baseCost: "",
   weight: "",
   color: [],
   size: [],
@@ -34,6 +38,7 @@ const toForm = (product) => ({
   productCategory: String(product.productCategory ?? ""),
   price: String(product.price ?? ""),
   discountPercentage: String(product.discountPercentage ?? 0),
+  baseCost: product.baseCost != null ? String(product.baseCost) : "",
   weight: String(product.weight ?? ""),
   color: product.color ?? [],
   // A size listed on the product without a Qikink SKU cannot be sold, so only
@@ -52,6 +57,8 @@ const ProductEditor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
+  // only admins see and set what Qikink charges
+  const isAdmin = Boolean(useAuth().user?.roles?.includes("ADMIN"));
   const [form, setForm] = useState(BLANK);
   const [saved, setSaved] = useState("");
   const { busy, error, setError, run } = useAction();
@@ -116,6 +123,11 @@ const ProductEditor = () => {
 
   const allImages = [...form.color.flatMap((c) => form.imagesByColour[c] ?? []), ...form.addImages];
   const mainImage = allImages.includes(form.image) ? form.image : allImages[0] ?? "";
+  // The shop card shows the main image with its colour selected, and the
+  // shop takes that colour from the front of the list.
+  const cardColour = form.color.find((c) => form.imagesByColour[c]?.includes(mainImage)) ?? null;
+  const colourOrder = cardColour ? [cardColour, ...form.color.filter((c) => c !== cardColour)] : form.color;
+  const colourName = (code) => COLOURS.find((c) => c.code === code)?.name ?? code;
   const keys = form.color.flatMap((c) => form.size.map((s) => `${c}-${s}`));
   const live = !isNew && product?.status !== "ARCHIVED";
 
@@ -147,13 +159,14 @@ const ProductEditor = () => {
       productCategory: form.productCategory,
       price: Number(form.price),
       discountPercentage: Number(form.discountPercentage),
+      ...(isAdmin ? { baseCost: form.baseCost === "" ? null : Number(form.baseCost) } : {}),
       weight: form.weight === "" ? null : Number(form.weight),
-      color: form.color,
+      color: colourOrder,
       size: form.size,
       skus: sold.map((key) => ({ colorSize: key, sku: form.skuByKey[key].trim() })),
       image: mainImage,
       addImages: form.addImages,
-      colorImages: form.color
+      colorImages: colourOrder
         .filter((c) => form.imagesByColour[c]?.length)
         .map((c) => ({ color: c, images: form.imagesByColour[c] })),
       tags: form.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
@@ -212,7 +225,7 @@ const ProductEditor = () => {
         <div className="lg:col-span-2 space-y-4">
           <Card title="Details">
             <div className="space-y-4">
-              <Field label="Name"><Input required maxLength={200} value={form.name} onChange={(e) => set("name", e.target.value)} /></Field>
+              <Field label="Name"><Input required maxLength={200} value={form.name} onChange={(e) => (setSaved(""), setForm((current) => ({ ...current, ...renamed(current, e.target.value) })))} /></Field>
               <Field label="Description"><Textarea required maxLength={5000} value={form.description} onChange={(e) => set("description", e.target.value)} /></Field>
               <Field label="Details" hint="One per line, e.g. Fabric: 100% Cotton">
                 <Textarea value={form.details} onChange={(e) => set("details", e.target.value)} />
@@ -288,10 +301,47 @@ const ProductEditor = () => {
           <Card title="Images">
             {folderPreview && <p className="mb-4 text-xs text-gray-500 break-words">Uploading to: {folderPreview}</p>}
             {form.color.length === 0 && <p className="text-sm text-gray-500 mb-4">Choose a colour to add its images.</p>}
+            {form.color.some((c) => form.imagesByColour[c]?.length) && (
+              <div className="mb-5 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                <p className="text-sm font-medium text-gray-700">Shop card colour</p>
+                <p className="mb-2 text-xs text-gray-500">
+                  The colour the shop shows first, with its first photo. Or press the star on any photo below to use that one.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {form.color.map((code) => {
+                    const photos = form.imagesByColour[code] ?? [];
+                    const on = code === cardColour;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        aria-pressed={on}
+                        disabled={!photos.length}
+                        title={photos.length ? undefined : "Add a photo for this colour first"}
+                        onClick={() => set("image", photos[0])}
+                        className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-40 ${
+                          on ? "border-orange-500 bg-orange-50 text-gray-900 ring-1 ring-orange-500" : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
+                        }`}
+                      >
+                        <span
+                          className="h-4 w-4 rounded-full border border-gray-300"
+                          style={{ backgroundColor: COLOURS.find((c) => c.code === code)?.hex }}
+                        />
+                        {colourName(code)}
+                        {on && <Check className="h-3.5 w-3.5 text-orange-600" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!cardColour && mainImage && (
+                  <p className="mt-2 text-xs text-gray-500">The main image is an extra photo, so the first colour is shown selected.</p>
+                )}
+              </div>
+            )}
             <div className="space-y-5">
               {form.color.map((code) => (
                 <div key={code}>
-                  <p className="text-sm font-medium text-gray-700 mb-2">{COLOURS.find((c) => c.code === code)?.name ?? code}</p>
+                  <p className="text-sm font-medium text-gray-700 mb-2">{colourName(code)}</p>
                   <ImageDrop
                     images={form.imagesByColour[code] ?? []}
                     onChange={(images) => set("imagesByColour", { ...form.imagesByColour, [code]: images })}
@@ -341,6 +391,11 @@ const ProductEditor = () => {
               <Field label="Discount shown (%)" hint="MRP is worked out from this">
                 <Input type="number" required min="0" max="90" value={form.discountPercentage} onChange={(e) => set("discountPercentage", e.target.value)} />
               </Field>
+              {isAdmin && (
+                <Field label="Base price (₹)" hint={marginText(form.price, form.baseCost) ?? "What Qikink charges per piece. Only admins see this."}>
+                  <Input type="number" min="0" step="0.01" placeholder="581.95" value={form.baseCost} onChange={(e) => set("baseCost", e.target.value)} />
+                </Field>
+              )}
               <Field label="Weight (grams)" hint="Filled in from the product type. Change it if this product differs.">
                 <Input type="number" min="1" step="1" value={form.weight} onChange={(e) => set("weight", e.target.value)} />
               </Field>

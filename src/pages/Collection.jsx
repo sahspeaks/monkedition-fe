@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { ProductItem } from "../components/ProductItem";
 import { useCollections } from "../context/CollectionsContext";
 import useLikes from "../hooks/useLikes";
-import { getProductsInSubcategory } from "../api/catalog";
+import { getCategoryTree, getProductsInSubcategory } from "../api/catalog";
 import BracketButton from "../components/ui/BracketButton";
 import Choice from "../components/ui/Choice";
 import Sheet from "../components/ui/Sheet";
@@ -16,6 +16,7 @@ import {
   formatPrice,
   priceLabel,
   readFilters,
+  renamedRoute,
   sizesIn,
   slugOf,
   sortProducts,
@@ -54,6 +55,16 @@ function Collection() {
     fetchCollections();
   }, [fetchCollections]);
 
+  // A renamed category keeps its old slug, so links shared before the rename
+  // (/collection/men/...) move to the current name (/collection/unisex/...).
+  const [tree, setTree] = useState(null);
+  useEffect(() => {
+    getCategoryTree()
+      .then(setTree)
+      .catch(() => {});
+  }, []);
+  const renamedTo = tree ? renamedRoute(tree, categoryName, subCategoryName, params) : null;
+
   const genderNames = Object.keys(CollectionsData);
   const categoriesReady = genderNames.length > 0;
   const nameOfGender = (slug) => genderNames.find((name) => slugOf(name) === slug);
@@ -64,6 +75,7 @@ function Collection() {
   const availableFandoms = selectedGenderNames.flatMap(fandomsOf);
   const routeExists =
     !categoriesReady ||
+    !tree ||
     (Boolean(nameOfGender(slugOf(categoryName))) &&
       CollectionsData[nameOfGender(slugOf(categoryName))].some(
         (item) => slugOf(item.name) === slugOf(subCategoryName),
@@ -213,6 +225,8 @@ function Collection() {
     `inline-flex min-h-tap shrink-0 items-center whitespace-nowrap rounded-full border px-4 font-mono text-label uppercase transition-colors ${
       selected ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"
     }`;
+
+  if (renamedTo) return <Navigate to={renamedTo} replace />;
 
   return (
     <div className="pb-section">

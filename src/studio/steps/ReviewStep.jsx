@@ -170,11 +170,22 @@ const ReviewStep = ({ draft, update, step, index }) => {
     },
     [renders, update],
   );
-  const keepAll = () =>
-    update((d) => ({
-      ...d,
-      renders: Object.fromEntries(Object.entries(d.renders).map(([id, r]) => [id, r.status === "review" ? { ...r, status: "keep" } : r])),
-    }));
+  // Keep every photo still to review (in one colour, or in all), and star the
+  // first kept photo as main for any colour that has no kept main yet.
+  const keepAll = (only = null) =>
+    update((d) => {
+      const renders = Object.fromEntries(
+        Object.entries(d.renders).map(([id, r]) => [id, r.status === "review" && (!only || r.code === only) ? { ...r, status: "keep" } : r]),
+      );
+      const mainByColour = { ...d.mainByColour };
+      for (const code of only ? [only] : d.colours) {
+        if (renders[mainByColour[code]]?.status === "keep") continue;
+        const first = plan.find((it) => it.code === code && renders[it.id]?.status === "keep");
+        if (first) mainByColour[code] = first.id;
+      }
+      return { ...d, renders, mainByColour };
+    });
+  const toReview = (code) => plan.filter((it) => it.code === code && statusOf(it.id) === "review").length;
 
   const visible = plan.filter((it) => filter === "all" || statusOf(it.id) === filter);
   const focus = plan.find((it) => it.id === focusId) ?? visible[0] ?? null;
@@ -257,7 +268,7 @@ const ReviewStep = ({ draft, update, step, index }) => {
         <p className="label mb-2 text-[var(--text-3)]">Show</p>
         <Segmented label="Show" options={[["all", "All"], ["review", "To review"], ["keep", "Kept"], ["reject", "Rejected"]]} value={filter} onChange={setFilter} />
       </div>
-      <Button className="w-full" disabled={!counts.review} onClick={keepAll}>
+      <Button className="w-full" disabled={!counts.review} onClick={() => keepAll()}>
         <Check className="h-4 w-4" /> Keep all to review
       </Button>
       <p className="text-[11px] leading-relaxed text-[var(--text-3)]">→ keep · ← reject · S star as main · U undo · R re-render. On touch: swipe right or left, double-tap to star.</p>
@@ -274,6 +285,11 @@ const ReviewStep = ({ draft, update, step, index }) => {
         </p>
         <h1 className="text-4xl font-semibold leading-[1] tracking-[-0.035em] md:text-5xl">{step.title}</h1>
         <p className="mt-3 max-w-xl text-[var(--text-2)]">Keep the best photos and star a main photo for every colour. The main photo leads that colour in the shop.</p>
+        {counts.review > 0 && (
+          <Button className="mt-5" onClick={() => keepAll()}>
+            <Check className="h-4 w-4" /> Keep all {counts.review} to review
+          </Button>
+        )}
       </div>
       {!plan.length ? (
         <div className="flex h-60 items-center justify-center border border-dashed border-[var(--line-2)] text-center text-sm text-[var(--text-2)]">Nothing to render yet: every photo needs a saved print box (step 4) and an uploaded design file (step 1).</div>
@@ -292,7 +308,12 @@ const ReviewStep = ({ draft, update, step, index }) => {
                 <span className="font-mono text-xs text-[var(--text-3)]">
                   {all.filter((it) => renders[it.id]).length} / {all.length}
                 </span>
-                <span className={`label ml-auto !text-[10px] ${mainOk ? "text-[var(--success)]" : "text-[var(--accent)]"}`}>{mainOk ? "Main photo set" : "Star a main photo"}</span>
+                {toReview(code) > 0 && (
+                  <button type="button" onClick={() => keepAll(code)} className="label ml-auto flex items-center gap-1.5 !text-[10px] text-[var(--text-2)] hover:text-[var(--success)]">
+                    <Check className="h-3.5 w-3.5" /> Keep all {toReview(code)}
+                  </button>
+                )}
+                <span className={`label ${toReview(code) > 0 ? "" : "ml-auto"} !text-[10px] ${mainOk ? "text-[var(--success)]" : "text-[var(--accent)]"}`}>{mainOk ? "Main photo set" : "Star a main photo"}</span>
               </header>
               {items.length === 0 ? (
                 <p className="text-xs text-[var(--text-3)]">Nothing in this filter.</p>

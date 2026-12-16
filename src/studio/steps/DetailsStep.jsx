@@ -3,11 +3,13 @@
 // from earlier steps where possible, with a live shop card on the right.
 // Spec: docs/STUDIO_PLAN.md §5.8.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "../../context/NewAuthContext";
+import { marginText } from "../../dashboard/margin";
 import { motion } from "framer-motion";
 import { Check, Circle, RotateCw } from "lucide-react";
 import { admin, errorText } from "../../dashboard/api";
 import { SIZES } from "../../dashboard/colours";
-import { DETAIL_RULES, detailLines, mrpOf } from "../details";
+import { DEFAULT_ADD_INFO, DEFAULT_DETAILS, DETAIL_RULES, defaultDescription, detailLines, fromMrp, mrpOf, renamed } from "../details";
 import ShopCard from "../ui/ShopCard";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -34,6 +36,10 @@ const DetailsStep = ({ draft, update, step, index }) => {
   const x = draft.details;
   const [taxonomy, setTaxonomy] = useState(null);
   const [loadError, setLoadError] = useState("");
+  // only admins see and set what Qikink charges
+  const isAdmin = Boolean(useAuth().user?.roles?.includes("ADMIN"));
+  // what is typed in the MRP box, while it has focus
+  const [mrpText, setMrpText] = useState(null);
 
   const load = () => {
     setLoadError("");
@@ -61,9 +67,13 @@ const DetailsStep = ({ draft, update, step, index }) => {
     if (!taxonomy || seeded.current || x.seeded) return;
     seeded.current = true;
     const tee = types.find((t) => /oversized t-?shirt/i.test(t.name) && !/terry|acid|hood|sweat/i.test(t.name)) ?? types[0];
+    const name = x.name || draft.design.name;
     set({
       seeded: true,
-      name: x.name || draft.design.name,
+      name,
+      description: x.description || defaultDescription(name),
+      details: x.details || DEFAULT_DETAILS,
+      addInfo: x.addInfo || DEFAULT_ADD_INFO,
       category: x.category || draft.design.categoryId || "",
       productCategory: x.productCategory || tee?.id || "",
       weight: x.weight || (tee?.defaultWeightGrams ? String(tee.defaultWeightGrams) : ""),
@@ -71,6 +81,18 @@ const DetailsStep = ({ draft, update, step, index }) => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taxonomy]);
+
+  // Drafts seeded before the default copy existed get it once, in empty fields only.
+  useEffect(() => {
+    if (!x.seeded || x.copyFilled) return;
+    set({
+      copyFilled: true,
+      description: x.description || defaultDescription(x.name),
+      details: x.details || DEFAULT_DETAILS,
+      addInfo: x.addInfo || DEFAULT_ADD_INFO,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [x.seeded]);
 
   const chooseType = (typeId) => {
     // the type's standard weight fills in, unless someone typed their own
@@ -126,7 +148,7 @@ const DetailsStep = ({ draft, update, step, index }) => {
         <Section id="basics" title="Basics">
           <div>
             <FieldLabel htmlFor="d-name">Name</FieldLabel>
-            <input id="d-name" value={x.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Eren Yeager Oversized Tee" maxLength={200} className={`${lineInput} text-2xl font-medium tracking-[-0.02em]`} />
+            <input id="d-name" value={x.name} onChange={(e) => set(renamed(x, e.target.value))} placeholder="e.g. Eren Yeager Oversized Tee" maxLength={200} className={`${lineInput} text-2xl font-medium tracking-[-0.02em]`} />
           </div>
           <div>
             <FieldLabel htmlFor="d-desc" hint={`${x.description.length} / 5000`}>
@@ -168,11 +190,40 @@ const DetailsStep = ({ draft, update, step, index }) => {
               <input id="d-disc" type="number" min="0" max="90" step="1" value={x.discount} onChange={(e) => set({ discount: e.target.value })} placeholder="0" className={`${lineInput} font-mono text-xl`} />
             </div>
             <div>
-              <p className="label mb-2 text-[var(--text-3)]">MRP shown</p>
-              <p className="border-b border-transparent pb-2 font-mono text-xl text-[var(--text-2)]">{price && discount > 0 ? rupees(mrpOf(price, discount)) : "—"}</p>
+              <FieldLabel htmlFor="d-mrp">MRP shown (₹)</FieldLabel>
+              <input
+                id="d-mrp"
+                type="number"
+                min="1"
+                step="1"
+                inputMode="numeric"
+                value={mrpText ?? (price && discount > 0 ? String(mrpOf(price, discount)) : "")}
+                onFocus={(e) => setMrpText(e.target.value)}
+                onBlur={() => setMrpText(null)}
+                onChange={(e) => {
+                  setMrpText(e.target.value);
+                  set(fromMrp(e.target.value, x.price, x.discount));
+                }}
+                placeholder={price ? String(price) : "1999"}
+                className={`${lineInput} font-mono text-xl`}
+              />
+              {mrpText && price > 0 && Number(mrpText) !== mrpOf(price, discount) && (
+                <p className="mt-1 text-[11px] text-[var(--text-3)]">
+                  Shop shows {rupees(mrpOf(price, discount))} at a whole {discount}% off
+                </p>
+              )}
             </div>
           </div>
-          <p className="text-[11px] text-[var(--text-3)]">Customers pay the price; the MRP and the discount are what the shop shows crossed out.</p>
+          {isAdmin && (
+            <div className="max-w-xs">
+              <FieldLabel htmlFor="d-cost" hint="admins only">
+                Base price (₹)
+              </FieldLabel>
+              <input id="d-cost" type="number" min="0" step="0.01" inputMode="decimal" value={x.baseCost ?? ""} onChange={(e) => set({ baseCost: e.target.value })} placeholder="581.95" className={`${lineInput} font-mono text-xl`} />
+              <p className="mt-1 text-[11px] text-[var(--text-3)]">{marginText(x.price, x.baseCost) ?? "What Qikink charges per piece. Customers never see it."}</p>
+            </div>
+          )}
+          <p className="text-[11px] text-[var(--text-3)]">Customers pay the price; the MRP and the discount are what the shop shows crossed out. Type an MRP and the discount follows; with no price yet, the price follows instead.</p>
         </Section>
 
         <Section id="organisation" title="Organisation">

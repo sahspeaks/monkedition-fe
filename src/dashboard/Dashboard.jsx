@@ -23,6 +23,7 @@ import {
   Truck,
   Tag,
   Users,
+  Wand2,
   X,
 } from "lucide-react";
 import { useAuth } from "../context/NewAuthContext";
@@ -45,6 +46,7 @@ import Emails from "./pages/Emails";
 import Alerts from "./pages/Alerts";
 import AuditLog from "./pages/AuditLog";
 import Mockups from "./pages/Mockups";
+import ImageTools from "./pages/ImageTools";
 import "./dashboard.css";
 
 const NAV = [
@@ -58,6 +60,7 @@ const NAV = [
   { to: "/dashboard/categories", label: "Categories", icon: FolderTree },
   { to: "/dashboard/sliders", label: "Home sliders", icon: Images },
   { to: "/dashboard/mockups", label: "Mockups", icon: Shirt },
+  { to: "/dashboard/image-tools", label: "Image tools", icon: Wand2 },
   { to: "/dashboard/promotions", label: "Promo codes", icon: Tag },
   { to: "/dashboard/reviews", label: "Reviews", icon: MessageSquare },
   { to: "/dashboard/people", label: "Customers & staff", icon: Users },
@@ -154,6 +157,7 @@ const Dashboard = () => {
           <Route path="categories" element={<Categories />} />
           <Route path="sliders" element={<Sliders />} />
           <Route path="mockups" element={<Mockups />} />
+          <Route path="image-tools" element={<ImageTools />} />
           <Route path="promotions" element={<Promotions />} />
           <Route path="returns" element={<Returns />} />
           <Route path="reviews" element={<Reviews />} />

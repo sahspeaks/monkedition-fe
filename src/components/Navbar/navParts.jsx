@@ -1,4 +1,5 @@
 // Pieces shared by the header and the menu drawer.
+import logoMark from "../../assets/logo-mark.png";
 
 /** Mono caps text link with an orange underline that grows on hover. */
 export const navLink =
@@ -72,6 +73,23 @@ export function Wordmark({ className = "" }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/**
+ * The ME mark. The image (src/assets/logo-mark.png, cut from logo.png) is
+ * used as a mask, so the mark takes the text colour: ink on the light theme,
+ * paper on the dark one and in the footer, the accent when its link is hovered.
+ * Size it by height; the width follows.
+ */
+export function LogoMark({ className = "" }) {
+  const mask = { maskImage: `url(${logoMark})`, maskSize: "contain", maskRepeat: "no-repeat", maskPosition: "center" };
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 bg-current transition-colors duration-300 group-hover:text-accent group-focus-visible:text-accent ${className}`}
+      style={{ aspectRatio: "890 / 774", ...mask, ...Object.fromEntries(Object.entries(mask).map(([k, v]) => [`Webkit${k[0].toUpperCase()}${k.slice(1)}`, v])) }}
+    />
   );
 }
 
