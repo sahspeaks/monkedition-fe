@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Check, Star } from "lucide-react";
 import { admin } from "../api";
+import { useAuth } from "../../context/NewAuthContext";
+import { marginText } from "../margin";
 import { COLOURS, SIZES } from "../colours";
 import ImageDrop from "../ImageDrop";
 import { DEFAULT_ADD_INFO, DEFAULT_DETAILS, defaultDescription, renamed } from "../../studio/details";
@@ -16,6 +18,7 @@ const BLANK = {
   productCategory: "",
   price: "",
   discountPercentage: "0",
+  baseCost: "",
   weight: "",
   color: [],
   size: [],
@@ -35,6 +38,7 @@ const toForm = (product) => ({
   productCategory: String(product.productCategory ?? ""),
   price: String(product.price ?? ""),
   discountPercentage: String(product.discountPercentage ?? 0),
+  baseCost: product.baseCost != null ? String(product.baseCost) : "",
   weight: String(product.weight ?? ""),
   color: product.color ?? [],
   // A size listed on the product without a Qikink SKU cannot be sold, so only
@@ -53,6 +57,8 @@ const ProductEditor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
+  // only admins see and set what Qikink charges
+  const isAdmin = Boolean(useAuth().user?.roles?.includes("ADMIN"));
   const [form, setForm] = useState(BLANK);
   const [saved, setSaved] = useState("");
   const { busy, error, setError, run } = useAction();
@@ -153,6 +159,7 @@ const ProductEditor = () => {
       productCategory: form.productCategory,
       price: Number(form.price),
       discountPercentage: Number(form.discountPercentage),
+      ...(isAdmin ? { baseCost: form.baseCost === "" ? null : Number(form.baseCost) } : {}),
       weight: form.weight === "" ? null : Number(form.weight),
       color: colourOrder,
       size: form.size,
@@ -384,6 +391,11 @@ const ProductEditor = () => {
               <Field label="Discount shown (%)" hint="MRP is worked out from this">
                 <Input type="number" required min="0" max="90" value={form.discountPercentage} onChange={(e) => set("discountPercentage", e.target.value)} />
               </Field>
+              {isAdmin && (
+                <Field label="Base price (₹)" hint={marginText(form.price, form.baseCost) ?? "What Qikink charges per piece. Only admins see this."}>
+                  <Input type="number" min="0" step="0.01" placeholder="581.95" value={form.baseCost} onChange={(e) => set("baseCost", e.target.value)} />
+                </Field>
+              )}
               <Field label="Weight (grams)" hint="Filled in from the product type. Change it if this product differs.">
                 <Input type="number" min="1" step="1" value={form.weight} onChange={(e) => set("weight", e.target.value)} />
               </Field>

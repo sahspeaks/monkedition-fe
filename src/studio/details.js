@@ -66,6 +66,8 @@ export const EMPTY_DETAILS = () => ({
   productCategory: "",
   price: "",
   discount: "0",
+  // what Qikink charges per piece; admins only
+  baseCost: "",
   weight: "",
   sizes: ["S", "M", "L", "XL", "2XL"],
 });

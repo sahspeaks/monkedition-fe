@@ -3,6 +3,8 @@
 // from earlier steps where possible, with a live shop card on the right.
 // Spec: docs/STUDIO_PLAN.md §5.8.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "../../context/NewAuthContext";
+import { marginText } from "../../dashboard/margin";
 import { motion } from "framer-motion";
 import { Check, Circle, RotateCw } from "lucide-react";
 import { admin, errorText } from "../../dashboard/api";
@@ -34,6 +36,8 @@ const DetailsStep = ({ draft, update, step, index }) => {
   const x = draft.details;
   const [taxonomy, setTaxonomy] = useState(null);
   const [loadError, setLoadError] = useState("");
+  // only admins see and set what Qikink charges
+  const isAdmin = Boolean(useAuth().user?.roles?.includes("ADMIN"));
   // what is typed in the MRP box, while it has focus
   const [mrpText, setMrpText] = useState(null);
 
@@ -210,6 +214,15 @@ const DetailsStep = ({ draft, update, step, index }) => {
               )}
             </div>
           </div>
+          {isAdmin && (
+            <div className="max-w-xs">
+              <FieldLabel htmlFor="d-cost" hint="admins only">
+                Base price (₹)
+              </FieldLabel>
+              <input id="d-cost" type="number" min="0" step="0.01" inputMode="decimal" value={x.baseCost ?? ""} onChange={(e) => set({ baseCost: e.target.value })} placeholder="581.95" className={`${lineInput} font-mono text-xl`} />
+              <p className="mt-1 text-[11px] text-[var(--text-3)]">{marginText(x.price, x.baseCost) ?? "What Qikink charges per piece. Customers never see it."}</p>
+            </div>
+          )}
           <p className="text-[11px] text-[var(--text-3)]">Customers pay the price; the MRP and the discount are what the shop shows crossed out. Type an MRP and the discount follows; with no price yet, the price follows instead.</p>
         </Section>
 

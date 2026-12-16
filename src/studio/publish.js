@@ -87,8 +87,10 @@ export const stockOf = (draft, key) => {
  * variants without an inventory row yet, so publishing again never resets it.
  * @returns {Promise<{ id: string, slug: string | null, hidden: boolean, stock: { created: string[], kept: string[] } }>}
  */
-export const publishDraft = async (draft, { hidden }, onStage = () => {}) => {
+export const publishDraft = async (draft, { hidden, isAdmin = false }, onStage = () => {}) => {
   const body = buildProduct(draft);
+  // only admins may send the base price; an empty box leaves the saved one alone
+  if (isAdmin && draft.details.baseCost !== "" && draft.details.baseCost != null) body.baseCost = Number(draft.details.baseCost);
   onStage("save");
   const existing = draft.published?.productId;
   const saved = existing ? await admin.put(`/products/${existing}`, body) : await admin.post("/products", body);
