@@ -109,7 +109,7 @@ const CategorySelect = ({ label = "Series", value, onChange }) => {
           className={`inline-edit flex w-full items-center gap-3 border-b pb-2 text-left transition-colors disabled:cursor-wait ${open ? "border-[var(--text)]" : "border-[var(--line-2)] hover:border-[var(--text-3)]"}`}
         >
           {!groups ? (
-            <span className="h-5 w-2/3 animate-pulse bg-[var(--panel-2)]" aria-label="Loading categories" />
+            <span className="h-5 w-2/3 skeleton" aria-label="Loading categories" />
           ) : selected ? (
             <>
               <Thumb src={selected.thumbnail} name={selected.name} />

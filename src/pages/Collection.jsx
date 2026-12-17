@@ -253,7 +253,7 @@ function Collection() {
         <div className="mx-auto flex max-w-site gap-2 overflow-x-auto px-gutter pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {!categoriesReady && !categoriesError
             ? Array.from({ length: 6 }, (_, i) => (
-                <span key={i} className="h-tap w-28 shrink-0 animate-pulse rounded-full bg-photo" />
+                <span key={i} className="h-tap w-28 shrink-0 skeleton rounded-full" />
               ))
             : (
               <>

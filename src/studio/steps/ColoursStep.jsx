@@ -25,7 +25,7 @@ const Recoloured = ({ src, hex, width = 800, className = "", alt = "" }) => {
       <AnimatePresence initial={false}>
         {url && <motion.img key={url} src={url} alt={alt} className="absolute inset-0 h-full w-full object-cover" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />}
       </AnimatePresence>
-      {!url && !error && <div className="absolute inset-0 animate-pulse bg-[var(--panel-2)]" />}
+      {!url && !error && <div className="absolute inset-0 skeleton" />}
       {loading && url && <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin text-[var(--text)]" aria-label="Recolouring" />}
       {error && (
         <p className="absolute inset-x-3 bottom-3 bg-[var(--ink)] p-2 text-xs text-[var(--error)]" role="alert">

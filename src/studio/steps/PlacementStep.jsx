@@ -434,7 +434,7 @@ const PlacementStep = ({ draft, update, step, index }) => {
             {image && quadPx ? (
               <PlacementCanvas image={image} width={W} height={H} quad={quadPx} colour={ACCENT} freeMode={freeMode} maxHeight={0.68} ghosts={ghosts} onDrag={(q) => draftRender(requestFor(toFr(q), 600))} onCommit={setQuadPx} />
             ) : (
-              <div className="mx-auto aspect-[4/5] max-h-[68vh] animate-pulse bg-[var(--panel-2)]" />
+              <div className="mx-auto aspect-[4/5] max-h-[68vh] skeleton" />
             )}
             {renderState.error && (
               <p className="mt-3 border border-[var(--error)] px-3 py-2 text-xs text-[var(--error)]" role="alert">
@@ -456,7 +456,7 @@ const PlacementStep = ({ draft, update, step, index }) => {
                 const url = strip[`${item.key}:${c.code}`];
                 return (
                   <button key={c.code} type="button" onClick={() => setPreviewCode(c.code)} aria-pressed={previewColour?.code === c.code} title={c.name} className={`shrink-0 border-2 ${previewColour?.code === c.code ? "border-[var(--accent)]" : "border-transparent hover:border-[var(--line-2)]"}`}>
-                    {url ? <img src={url} alt={c.name} className="aspect-[4/5] w-24 object-cover 2xl:w-full" /> : <span className="block aspect-[4/5] w-24 animate-pulse bg-[var(--panel-2)] 2xl:w-full" />}
+                    {url ? <img src={url} alt={c.name} className="aspect-[4/5] w-24 object-cover 2xl:w-full" /> : <span className="block aspect-[4/5] w-24 skeleton 2xl:w-full" />}
                     <span className="block truncate bg-[var(--panel)] px-1.5 py-1 text-left text-[10px] text-[var(--text-2)]">{c.name}</span>
                   </button>
                 );
