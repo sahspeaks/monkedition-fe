@@ -1,6 +1,6 @@
-/** A loading block in the photo-tile colour. Size it with className. */
+/** A pulsing loading block (see .skeleton in index.css). Size it with className. */
 export default function Skeleton({ className = "" }) {
-  return <div aria-hidden="true" className={`animate-pulse bg-photo ${className}`} />;
+  return <div aria-hidden="true" className={`skeleton ${className}`} />;
 }
 
 /** Placeholder with the same shape as a ProductItem card. */

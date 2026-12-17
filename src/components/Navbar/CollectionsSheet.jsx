@@ -119,7 +119,7 @@ export default function CollectionsSheet({ open, onClose }) {
       {isLoading && !genders.length && (
         <div className="mt-4 space-y-3" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-14 animate-pulse bg-photo" />
+            <div key={i} className="h-14 skeleton" />
           ))}
         </div>
       )}

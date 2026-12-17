@@ -200,7 +200,7 @@ export default function HomeHero() {
       onPointerUp={onPointerUp}
       className="relative isolate h-[calc(100svh-7rem-var(--safe-bottom))] max-h-[56rem] min-h-[30rem] touch-pan-y overflow-hidden bg-always-black sm:h-[calc(100svh-7.5rem-var(--safe-bottom))] lg:h-[calc(100svh-4rem)] lg:min-h-[34rem]"
     >
-      {slides === null && <div className="absolute inset-0 animate-pulse bg-photo" />}
+      {slides === null && <div className="absolute inset-0 skeleton" />}
       {count === 0 && wall?.length > 0 && <ProductWall products={wall} />}
 
       <AnimatePresence initial={false}>

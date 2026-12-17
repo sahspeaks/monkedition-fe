@@ -76,7 +76,7 @@ const Develop = ({ children, delay = 0 }) => {
   );
 };
 
-const Pending = ({ className = "" }) => <div className={`animate-pulse bg-[var(--panel-2)] ${className}`} aria-label="Generating" />;
+const Pending = ({ className = "" }) => <div className={`skeleton ${className}`} aria-label="Generating" />;
 
 const Tick = ({ on }) => (
   <span className={`grid h-4 w-4 shrink-0 place-items-center border ${on ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]" : "border-[var(--line-2)]"}`} aria-hidden="true">

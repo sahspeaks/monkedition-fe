@@ -39,7 +39,7 @@ const Card = ({ item, render, main, focused, busy, onFocus, onDecide, onStar }) 
           {render ? (
             <img src={render.url} alt="" loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <div className={`flex h-full items-center justify-center ${busy ? "animate-pulse bg-[var(--panel-2)]" : ""}`}>
+            <div className={`flex h-full items-center justify-center ${busy ? "skeleton" : ""}`}>
               {busy ? <Loader2 className="h-5 w-5 animate-spin text-[var(--text-3)]" /> : <span className="label text-[var(--text-3)]">Not rendered</span>}
             </div>
           )}
@@ -352,7 +352,7 @@ const ReviewStep = ({ draft, update, step, index }) => {
     <div className="space-y-5 p-6">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={fr?.url ?? focus.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="aspect-[4/5] overflow-hidden border border-[var(--line)] bg-[var(--panel)]">
-          {fr ? <img src={fr.url} alt="" className="h-full w-full object-cover" /> : <div className="h-full animate-pulse bg-[var(--panel-2)]" />}
+          {fr ? <img src={fr.url} alt="" className="h-full w-full object-cover" /> : <div className="h-full skeleton" />}
         </motion.div>
       </AnimatePresence>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
